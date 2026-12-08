@@ -1,0 +1,6 @@
+{
+  "name": "华夏八境 · 中华文化数字艺术展",
+  "description": "五幕一镜到底3D沉浸式中华文化数字艺术展首页：涵盖八方浑天、八境巡礼、咫尺千里、格物匠心解构与穹宇重楼八方藻井，联通华服、丹青、梨园、神话、岁时、营造、珍馐、百工八大板块及二十四小类。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
