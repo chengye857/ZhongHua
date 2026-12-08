@@ -69,6 +69,7 @@ export interface HuaxiaEngineCallbacks {
   onActChange: (act: 1 | 2 | 3 | 4 | 5) => void;
   onGateChange: (gateIdx: number) => void;
   onReady: () => void;
+  onContextStatusChange?: (lost: boolean) => void;
 }
 
 const ACT3_Y = -500;
@@ -241,9 +242,11 @@ export class HuaxiaEngine {
     this.onClickBound = this.handleClick.bind(this);
     this.onContextLostBound = (e: Event) => {
       e.preventDefault();
+      this.callbacks.onContextStatusChange?.(true);
     };
     this.onContextRestoredBound = () => {
       this.handleResize();
+      this.callbacks.onContextStatusChange?.(false);
     };
 
     this.initRendererAndScene();
@@ -616,19 +619,19 @@ export class HuaxiaEngine {
   private buildAct4(): void {
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
 
-    // 3-Point Museum Darkroom Lighting Rig
-    const hemi = new THREE.HemisphereLight(0xf3eadb, 0x1a1e24, 0.55);
+    // 3-Point Museum Darkroom Lighting Rig (calibrated soft warm key + celadon rim + ambient fill)
+    const hemi = new THREE.HemisphereLight(0xf6eedf, 0x1e2024, 0.68);
     this.act4Group.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffebd2, 2.0);
+    const keyLight = new THREE.DirectionalLight(0xffedd4, 1.85);
     keyLight.position.set(7, 10, 9);
     this.act4Group.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0x7c948a, 3.2, 34);
+    const rimLight = new THREE.PointLight(0x88a49a, 2.8, 36);
     rimLight.position.set(-8, 4.5, -7);
     this.act4Group.add(rimLight);
 
-    const warmFill = new THREE.PointLight(0xd4b278, 1.9, 26);
+    const warmFill = new THREE.PointLight(0xdcc088, 1.85, 28);
     warmFill.position.set(5, -5.5, 6);
     this.act4Group.add(warmFill);
 
@@ -686,15 +689,15 @@ export class HuaxiaEngine {
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     const goldGlowTex = createGlowTexture(230, 199, 139, 0.6);
 
-    // Lighting inside the monumental palace hall
-    const hemi = new THREE.HemisphereLight(0xffe7c2, 0x121010, 0.65);
+    // Lighting inside the monumental palace hall (warm skylight + gentle lacquer fill)
+    const hemi = new THREE.HemisphereLight(0xffe9c8, 0x1a1512, 0.78);
     this.act5Group.add(hemi);
 
-    const zenithLight = new THREE.PointLight(0xffe3b0, 4.2, 42);
+    const zenithLight = new THREE.PointLight(0xffe5b8, 3.8, 44);
     zenithLight.position.set(0, 9.5, 0);
     this.act5Group.add(zenithLight);
 
-    const centerWarm = new THREE.PointLight(0xd4b278, 2.2, 28);
+    const centerWarm = new THREE.PointLight(0xdcc08a, 2.4, 30);
     centerWarm.position.set(0, 1.5, 0);
     this.act5Group.add(centerWarm);
 
@@ -1640,18 +1643,18 @@ export class HuaxiaEngine {
     this.lastUiEmitTs = now;
 
     const p = this.masterProgress;
-    let hudDepthLabel = `DEPTH : ${String(Math.round(p * 100)).padStart(2, '0')}%`;
+    let hudDepthLabel = `游历进度 ${String(Math.round(p * 100)).padStart(2, '0')}%`;
     if (this.currentAct === 1) {
-      hudDepthLabel = `ORBIT : ${String(Math.round(THREE.MathUtils.clamp(p / 0.09, 0, 1) * 100)).padStart(2, '0')}%`;
+      hudDepthLabel = `浑天入轨 ${String(Math.round(THREE.MathUtils.clamp(p / 0.09, 0, 1) * 100)).padStart(2, '0')}%`;
     } else if (this.currentAct === 2) {
-      hudDepthLabel = `REALM : ${REALMS[this.closestRealmIdx].id} / 08`;
+      hudDepthLabel = `第 ${REALMS[this.closestRealmIdx].id} / 08 境`;
     } else if (this.currentAct === 3) {
       const sp = THREE.MathUtils.clamp((p - 0.39) / 0.21, 0, 1);
-      hudDepthLabel = `SCROLL : ${String(Math.round(sp * 100)).padStart(2, '0')}%`;
+      hudDepthLabel = `画卷游历 ${String(Math.round(sp * 100)).padStart(2, '0')}%`;
     } else if (this.currentAct === 4) {
-      hudDepthLabel = `EXPLODE : ${String(Math.round(this.smoothExplode * 100)).padStart(2, '0')}%`;
+      hudDepthLabel = `解构进度 ${String(Math.round(this.smoothExplode * 100)).padStart(2, '0')}%`;
     } else if (this.currentAct === 5) {
-      hudDepthLabel = `GATE : ${REALMS[this.hallState.gateIdx].id} / 08`;
+      hudDepthLabel = `第 ${REALMS[this.hallState.gateIdx].id} / 08 门`;
     }
 
     this.callbacks.onStateChange({

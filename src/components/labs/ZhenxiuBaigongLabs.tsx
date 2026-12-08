@@ -13,7 +13,7 @@ interface CuisineSpec {
   id: string;
   name: string;
   region: string;
-  x: number; // % on stylized China SVG map
+  x: number;
   y: number;
   // 5-flavor radar [酸, 甜, 苦, 辣, 咸鲜] 0..100
   flavors: [number, number, number, number, number];
@@ -146,13 +146,20 @@ const SEASONAL_DRAWERS = [
   },
 ];
 
+function computeRadarCoords(
+  values: [number, number, number, number, number],
+  rMax: number,
+): Array<[number, number]> {
+  return values.map((val, i) => {
+    const angle = ((i * 72 - 90) * Math.PI) / 180;
+    const r = (val / 100) * rMax;
+    return [110 + Math.cos(angle) * r, 110 + Math.sin(angle) * r];
+  });
+}
+
 function computeRadarPoints(values: [number, number, number, number, number], rMax: number): string {
-  return values
-    .map((val, i) => {
-      const angle = ((i * 72 - 90) * Math.PI) / 180;
-      const r = (val / 100) * rMax;
-      return `${(110 + Math.cos(angle) * r).toFixed(1)},${(110 + Math.sin(angle) * r).toFixed(1)}`;
-    })
+  return computeRadarCoords(values, rMax)
+    .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
     .join(' ');
 }
 
@@ -196,26 +203,28 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
     return () => cancelAnimationFrame(rafId);
   }, [cuisine.flavors]);
 
+  const radarVertices = computeRadarCoords(animatedFlavors, 78);
+
   return (
-    <div className="border border-[#D4B278]/25 bg-[#14100C]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/18 px-5 py-3.5">
+    <div className="lacquer-panel overflow-hidden rounded-[6px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/14 px-5 py-4">
         <div className="flex items-center gap-2.5">
           <Utensils className="h-4 w-4 text-[#D4B278]" />
           <span className="text-sm tracking-[0.2em] text-[#F4EFE6]">
-            一境一交互 · 宣纸风味地图与五味动态雷达
+            宣纸风味地图与五味动态雷达
           </span>
         </div>
-        <span className="font-mono-sc text-[11px] text-[#D4B278]/85">
+        <span className="text-[11px] tracking-[0.12em] text-[#D4B278]/82">
           点选八大菜系风味地标 · 实时形变五味雷达与开启四季药柜
         </span>
       </div>
 
       <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-12">
         {/* Stylized Xuan-Paper China Map with 8 Cuisine Beacons */}
-        <div className="relative overflow-hidden border border-[#D4B278]/25 bg-[#EFE6D4] p-4 text-[#1A1916] lg:col-span-7">
+        <div className="xuan-surface relative overflow-hidden rounded-[5px] p-4 text-[#1A1916] lg:col-span-7">
           <div className="flex items-center justify-between">
-            <span className="font-mono-sc text-[10px] tracking-[0.22em] text-[#2E5A58]">
-              CULINARY GEOGRAPHY · 八大菜系水墨舆图
+            <span className="text-[11px] tracking-[0.2em] text-[#2E5A58]">
+              八大菜系水墨舆图
             </span>
             <span className="text-xs font-medium tracking-[0.16em] text-[#9E6334]">
               当前：{cuisine.name}（{cuisine.region}）
@@ -224,29 +233,53 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
 
           <div className="relative mt-2 h-[270px] w-full">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full">
+              <defs>
+                <radialGradient id="ink-land" cx="55%" cy="52%" r="48%">
+                  <stop offset="0%" stopColor="#2E5A58" stopOpacity="0.22" />
+                  <stop offset="65%" stopColor="#5D786E" stopOpacity="0.13" />
+                  <stop offset="100%" stopColor="#8E7B5E" stopOpacity="0.08" />
+                </radialGradient>
+                <radialGradient id="ink-mountain" cx="35%" cy="55%" r="28%">
+                  <stop offset="0%" stopColor="#7C5E3E" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#7C5E3E" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              {/* Soft coastal water ripples on east & south sea */}
+              <path
+                d="M84,26 Q91,34 89,45 M89,52 Q95,62 88,73 M70,91 Q80,93 90,87"
+                fill="none"
+                stroke="rgba(46, 90, 88, 0.22)"
+                strokeWidth="0.45"
+                strokeDasharray="1.8 1.5"
+              />
+
               {/* Painterly Xuan-paper ink contour of China landmass + Hainan & Taiwan */}
               <path
                 d="M11,44 C14,32 24,25 36,26 C46,27 56,22 65,16 C73,10 83,10 89,18 C91,24 85,29 80,31 C76,33 78,37 82,40 C86,44 88,52 88,61 C86,70 80,79 70,84 C62,88 53,86 45,84 C36,83 26,77 18,68 C11,60 9,52 11,44 Z"
-                fill="rgba(46, 90, 88, 0.14)"
-                stroke="rgba(26, 25, 22, 0.36)"
-                strokeWidth="0.65"
+                fill="url(#ink-land)"
+                stroke="rgba(26, 25, 22, 0.34)"
+                strokeWidth="0.6"
               />
+              <ellipse cx="36" cy="54" rx="22" ry="16" fill="url(#ink-mountain)" />
+
               {/* Hainan & Taiwan islands */}
-              <ellipse cx="60" cy="92" rx="2.6" ry="1.8" fill="rgba(46, 90, 88, 0.22)" stroke="rgba(26, 25, 22, 0.32)" strokeWidth="0.45" />
-              <ellipse cx="86.5" cy="79" rx="1.6" ry="3.8" transform="rotate(14 86.5 79)" fill="rgba(46, 90, 88, 0.22)" stroke="rgba(26, 25, 22, 0.32)" strokeWidth="0.45" />
+              <ellipse cx="60" cy="92" rx="2.6" ry="1.8" fill="rgba(46, 90, 88, 0.24)" stroke="rgba(26, 25, 22, 0.3)" strokeWidth="0.42" />
+              <ellipse cx="86.5" cy="79" rx="1.6" ry="3.8" transform="rotate(14 86.5 79)" fill="rgba(46, 90, 88, 0.24)" stroke="rgba(26, 25, 22, 0.3)" strokeWidth="0.42" />
+
               {/* Yellow River & Yangtze ink strokes */}
               <path
                 d="M28,45 Q44,33 56,41 T75,36"
                 fill="none"
-                stroke="rgba(158, 99, 52, 0.48)"
-                strokeWidth="0.7"
+                stroke="rgba(158, 99, 52, 0.5)"
+                strokeWidth="0.65"
                 strokeDasharray="1.5 1.2"
               />
               <path
                 d="M25,56 Q44,64 60,57 T84,52"
                 fill="none"
-                stroke="rgba(46, 90, 88, 0.56)"
-                strokeWidth="0.8"
+                stroke="rgba(46, 90, 88, 0.58)"
+                strokeWidth="0.75"
               />
             </svg>
 
@@ -262,10 +295,10 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                     onUnlockSeal();
                   }}
                   style={{ left: `${c.x}%`, top: `${c.y}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 border px-2 py-0.5 text-xs tracking-[0.14em] transition-all ${
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[3px] border px-2 py-0.5 text-xs tracking-[0.14em] shadow-sm transition-all ${
                     active
-                      ? 'z-10 scale-110 border-[#B5312A] bg-[#B5312A] font-semibold text-[#F4EFE6]'
-                      : 'border-[#1A1916]/35 bg-[#F6F0E4]/95 text-[#1A1916] hover:border-[#9E6334]'
+                      ? 'z-10 scale-110 border-[#B5312A] bg-[#B5312A] font-medium text-[#F4EFE6] shadow-md'
+                      : 'border-[#1A1916]/26 bg-[#F8F2E7]/94 text-[#1A1916] hover:border-[#9E6334]'
                   }`}
                 >
                   <MapPin className="mr-0.5 inline h-2.5 w-2.5" />
@@ -284,10 +317,10 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                   setActiveId(c.id);
                   onUnlockSeal();
                 }}
-                className={`border px-2.5 py-1 text-[11px] tracking-[0.14em] ${
+                className={`rounded-[3px] border px-2.5 py-1 text-[11px] tracking-[0.14em] transition-colors ${
                   c.id === activeId
                     ? 'border-[#B5312A] bg-[#B5312A] text-[#F4EFE6]'
-                    : 'border-[#1A1916]/20 bg-[#F6F0E4] text-[#1A1916]/75 hover:border-[#1A1916]'
+                    : 'border-[#1A1916]/18 bg-[#F8F2E7] text-[#1A1916]/75 hover:border-[#1A1916]/50'
                 }`}
               >
                 {c.name}
@@ -297,11 +330,11 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
         </div>
 
         {/* Live Morphing 5-Flavor SVG Radar Chart + Recipe Card */}
-        <div className="flex flex-col justify-between border border-[#D4B278]/20 bg-[#1B1510] p-5 lg:col-span-5">
+        <div className="lacquer-subcard flex flex-col justify-between rounded-[5px] p-5 lg:col-span-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="font-mono-sc text-[10px] tracking-[0.22em] text-[#D4B278]">
-                FIVE-FLAVOR RADAR · 五味调和谱
+              <div className="text-[11px] tracking-[0.2em] text-[#D4B278]">
+                五味调和谱
               </div>
               <h4 className="mt-1 text-2xl font-normal tracking-[0.22em] text-[#F4EFE6]">
                 {cuisine.name}
@@ -312,14 +345,22 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
 
           <div className="my-2 flex justify-center">
             <svg viewBox="0 0 220 220" className="h-[195px] w-[195px]">
-              {[25, 50, 75].map((r) => (
+              <defs>
+                <radialGradient id="flavor-fill" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stopColor="#D4B278" stopOpacity="0.48" />
+                  <stop offset="65%" stopColor="#B5312A" stopOpacity="0.42" />
+                  <stop offset="100%" stopColor="#8E221D" stopOpacity="0.28" />
+                </radialGradient>
+              </defs>
+
+              {[25, 50, 75, 100].map((r) => (
                 <polygon
                   key={r}
                   points={computeRadarPoints([r, r, r, r, r], 78)}
                   fill="none"
                   stroke="#D4B278"
-                  strokeOpacity="0.22"
-                  strokeWidth="1"
+                  strokeOpacity={r === 100 ? 0.28 : 0.16}
+                  strokeWidth="0.9"
                 />
               ))}
               {FLAVOR_AXES.map((label, i) => {
@@ -348,23 +389,34 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
               {/* Smoothly Interpolated 5-Flavor Data Polygon */}
               <polygon
                 points={computeRadarPoints(animatedFlavors, 78)}
-                fill="rgba(181, 49, 42, 0.36)"
-                stroke="#D4B278"
-                strokeWidth="2"
+                fill="url(#flavor-fill)"
+                stroke="#E4C488"
+                strokeWidth="1.8"
               />
+              {radarVertices.map(([vx, vy], idx) => (
+                <circle
+                  key={idx}
+                  cx={vx}
+                  cy={vy}
+                  r="2.8"
+                  fill="#F0D8A8"
+                  stroke="#B5312A"
+                  strokeWidth="1"
+                />
+              ))}
             </svg>
           </div>
 
           <div className="mb-3 grid grid-cols-5 gap-1 border-t border-[#D4B278]/12 pt-2 text-center font-mono-sc text-[10px]">
             {FLAVOR_AXES.map((label, idx) => (
-              <div key={label} className="bg-[#120E0B] py-1">
+              <div key={label} className="rounded-[3px] bg-[#120E0B]/90 py-1.5">
                 <span className="text-[#F4EFE6]/55">{label}</span>
                 <div className="text-[#D4B278]">{Math.round(cuisine.flavors[idx])}</div>
               </div>
             ))}
           </div>
 
-          <div className="space-y-2 border-t border-[#D4B278]/18 pt-3 text-xs">
+          <div className="space-y-2 border-t border-[#D4B278]/14 pt-3 text-xs">
             <div>
               <span className="text-[#D4B278]">名馔代表：</span>
               <span className="text-[#F4EFE6]/85">{cuisine.dishes}</span>
@@ -379,10 +431,10 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
       </div>
 
       {/* 四季茶酒与药膳 · 古木药柜抽屉 */}
-      <div className="border-t border-[#D4B278]/18 bg-[#0E0B09] px-5 py-4">
+      <div className="border-t border-[#D4B278]/14 bg-[#0E0B09]/75 px-5 py-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-sc text-[10px] tracking-[0.22em] text-[#D4B278]">
-            APOTHECARY DRAWERS · 四季茶酒药膳百子柜（点击拉出抽屉）
+          <span className="text-[11px] tracking-[0.22em] text-[#D4B278]">
+            四季茶酒药膳百子柜（点击拉出抽屉）
           </span>
           <div className="flex flex-wrap gap-2">
             {SEASONAL_DRAWERS.map((d, idx) => (
@@ -393,10 +445,10 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                   setOpenDrawerIdx(idx);
                   onUnlockSeal();
                 }}
-                className={`border px-3 py-1 text-xs tracking-[0.14em] transition-colors ${
+                className={`rounded-[4px] border px-3 py-1 text-xs tracking-[0.14em] transition-colors ${
                   openDrawerIdx === idx
-                    ? 'border-[#D4B278] bg-[#D4B278]/18 text-[#F4EFE6]'
-                    : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60 hover:text-[#F4EFE6]'
+                    ? 'border-[#D4B278]/65 bg-[#D4B278]/16 text-[#F4EFE6]'
+                    : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
                 }`}
               >
                 {d.season}
@@ -405,20 +457,23 @@ export const ZhenxiuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border border-[#D4B278]/25 bg-[#19130E] p-4 md:grid-cols-3">
+        <div
+          key={drawer.season}
+          className="lacquer-subcard animate-silk-content grid grid-cols-1 gap-3 rounded-[4px] p-4 md:grid-cols-3"
+        >
           <div>
-            <div className="font-mono-sc text-[10px] text-[#D4B278]">应季清茗</div>
+            <div className="text-[10px] tracking-[0.16em] text-[#D4B278]">应季清茗</div>
             <div className="mt-1 text-sm text-[#F4EFE6]">{drawer.tea}</div>
           </div>
           <div>
-            <div className="font-mono-sc text-[10px] text-[#D4B278]">风物佳酿</div>
+            <div className="text-[10px] tracking-[0.16em] text-[#D4B278]">风物佳酿</div>
             <div className="mt-1 text-sm text-[#F4EFE6]">{drawer.wine}</div>
           </div>
           <div>
-            <div className="font-mono-sc text-[10px] text-[#D4B278]">医食同源药膳</div>
+            <div className="text-[10px] tracking-[0.16em] text-[#D4B278]">医食同源药膳</div>
             <div className="mt-1 text-sm text-[#F4EFE6]">{drawer.tonic}</div>
           </div>
-          <p className="border-t border-[#D4B278]/15 pt-2.5 text-xs text-[#F4EFE6]/72 md:col-span-3">
+          <p className="border-t border-[#D4B278]/14 pt-2.5 text-xs text-[#F4EFE6]/74 md:col-span-3">
             {drawer.note}
           </p>
         </div>
@@ -520,7 +575,7 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
   const activeSwatch = paletteList[swatchIdx] ?? paletteList[0];
   const mixedColor = lerpHexColor(activeSwatch.low, activeSwatch.high, intensity / 100);
 
-  // Live animated Ceramic Craft Evolution Canvas
+  // Live animated Volumetric Ceramic Craft Evolution Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -531,124 +586,204 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
     let phase = 0;
 
     const render = () => {
-      phase += 0.04;
+      phase += 0.038;
       const w = canvas.width;
       const h = canvas.height;
 
-      ctx.fillStyle = stepIdx === 4 ? '#190D08' : '#0E1010';
+      // Studio kiln backdrop
+      ctx.fillStyle = stepIdx === 4 ? '#190C07' : '#0D1010';
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle studio spotlight
-      const glow = ctx.createRadialGradient(w * 0.5, h * 0.48, 12, w * 0.5, h * 0.48, 165);
+      // Soft studio directional backlight
+      const glow = ctx.createRadialGradient(w * 0.48, h * 0.46, 12, w * 0.5, h * 0.5, 185);
       glow.addColorStop(
         0,
-        stepIdx === 4 ? 'rgba(220, 96, 36, 0.34)' : 'rgba(124, 148, 138, 0.24)',
+        stepIdx === 4 ? 'rgba(232, 108, 38, 0.36)' : 'rgba(130, 168, 164, 0.22)',
       );
-      glow.addColorStop(1, 'rgba(14, 16, 16, 0)');
+      glow.addColorStop(1, 'rgba(13, 16, 16, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, w, h);
 
       const cx = w * 0.5;
       const baseY = h * 0.8;
 
-      // Spinning Potter's Wheel Disc
       ctx.save();
-      ctx.strokeStyle = 'rgba(212, 178, 120, 0.38)';
-      ctx.fillStyle = '#1E1A16';
+
+      // Potter's Wheel Pedestal with 3D rim shading
+      const wheelGrad = ctx.createLinearGradient(cx - 98, baseY, cx + 98, baseY + 24);
+      wheelGrad.addColorStop(0, '#2B251F');
+      wheelGrad.addColorStop(0.45, '#1D1915');
+      wheelGrad.addColorStop(1, '#110E0C');
+      ctx.fillStyle = wheelGrad;
+      ctx.strokeStyle = 'rgba(212, 178, 120, 0.36)';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.ellipse(cx, baseY + 12, 92, 18, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, baseY + 12, 96, 18, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Rotating spoke highlight on wheel during throwing/trimming
+      // Rotating spoke glint during throwing/trimming
       if (stepIdx <= 2) {
-        ctx.strokeStyle = 'rgba(212, 178, 120, 0.5)';
+        ctx.strokeStyle = 'rgba(212, 178, 120, 0.42)';
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(phase * 2.4) * 76, baseY + 12 + Math.sin(phase * 2.4) * 14);
-        ctx.lineTo(cx - Math.cos(phase * 2.4) * 76, baseY + 12 - Math.sin(phase * 2.4) * 14);
+        ctx.moveTo(cx + Math.cos(phase * 2.4) * 78, baseY + 12 + Math.sin(phase * 2.4) * 14);
+        ctx.lineTo(cx - Math.cos(phase * 2.4) * 78, baseY + 12 - Math.sin(phase * 2.4) * 14);
         ctx.stroke();
       }
 
-      // Draw Vessel silhouette evolving across steps 0..5
-      const wobble = stepIdx === 1 ? Math.sin(phase * 3) * 3 : 0;
+      // Cast contact shadow under vessel foot
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(cx + 4, baseY + 3, 44, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Vessel silhouette evolving across steps 0..5
+      const wobble = stepIdx === 1 ? Math.sin(phase * 3) * 2.8 : 0;
       const neckW = stepIdx === 0 ? 44 : 18 + wobble * 0.3;
       const bellyW = stepIdx === 0 ? 60 : 58 + wobble;
       const vesselH = stepIdx === 0 ? 74 : 158;
 
-      let fillColor = '#8B7968'; // Raw clay
-      if (stepIdx === 2) fillColor = '#A59584'; // Trimmed leather-hard clay
-      if (stepIdx === 3) fillColor = '#9EB3AD'; // Raw liquid celadon glaze
-      if (stepIdx === 4) fillColor = '#D96D34'; // Glowing kiln heat
-      if (stepIdx === 5) fillColor = '#7BA5A8'; // Finished Ru sky-blue celadon
+      const paletteStops: Record<number, [string, string, string, string]> = {
+        0: ['#A4907B', '#887461', '#56473B', '#2A221C'], // Raw clay
+        1: ['#AF9B87', '#8F7B68', '#5B4C3F', '#2C241E'], // Throwing
+        2: ['#C2B2A0', '#A49382', '#6C5E50', '#332C26'], // Leather-hard trimmed
+        3: ['#CBE0DB', '#9FB8B3', '#66827E', '#2A3837'], // Raw liquid celadon glaze
+        4: ['#FFE299', '#EE8B3B', '#B83F1D', '#4A180D'], // Glowing 1300°C kiln heat
+        5: ['#BDE0E3', '#82B2B6', '#4E797E', '#1F3438'], // Finished Ru sky-blue celadon
+      };
+      const [cHi, cMid, cShad, cDeep] = paletteStops[stepIdx] ?? paletteStops[5];
 
-      const vGrad = ctx.createLinearGradient(cx - bellyW, baseY - vesselH, cx + bellyW, baseY);
-      vGrad.addColorStop(0, fillColor);
-      vGrad.addColorStop(0.55, stepIdx === 5 ? '#97BDC0' : fillColor);
-      vGrad.addColorStop(1, '#262C2B');
+      const traceVessel = () => {
+        ctx.beginPath();
+        ctx.moveTo(cx - neckW, baseY - vesselH);
+        ctx.bezierCurveTo(
+          cx - neckW * 1.12,
+          baseY - vesselH * 0.54,
+          cx - bellyW * 1.25,
+          baseY - vesselH * 0.42,
+          cx - 33,
+          baseY,
+        );
+        ctx.quadraticCurveTo(cx, baseY + 6, cx + 33, baseY);
+        ctx.bezierCurveTo(
+          cx + bellyW * 1.25,
+          baseY - vesselH * 0.42,
+          cx + neckW * 1.12,
+          baseY - vesselH * 0.54,
+          cx + neckW,
+          baseY - vesselH,
+        );
+        ctx.closePath();
+      };
 
-      ctx.fillStyle = vGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx - neckW, baseY - vesselH);
-      ctx.bezierCurveTo(
-        cx - neckW * 1.1,
-        baseY - vesselH * 0.55,
-        cx - bellyW * 1.25,
-        baseY - vesselH * 0.42,
-        cx - 34,
-        baseY,
-      );
-      ctx.lineTo(cx + 34, baseY);
-      ctx.bezierCurveTo(
-        cx + bellyW * 1.25,
-        baseY - vesselH * 0.42,
-        cx + neckW * 1.1,
-        baseY - vesselH * 0.55,
-        cx + neckW,
-        baseY - vesselH,
-      );
-      ctx.closePath();
+      // Volumetric horizontal 3D ceramic shading
+      const bodyGrad = ctx.createLinearGradient(cx - bellyW * 1.1, baseY - vesselH * 0.5, cx + bellyW * 1.1, baseY - vesselH * 0.4);
+      bodyGrad.addColorStop(0, cShad);
+      bodyGrad.addColorStop(0.24, cHi);
+      bodyGrad.addColorStop(0.54, cMid);
+      bodyGrad.addColorStop(0.84, cDeep);
+      bodyGrad.addColorStop(1, cShad);
+
+      traceVessel();
+      ctx.fillStyle = bodyGrad;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(244, 239, 230, 0.38)';
-      ctx.lineWidth = 1.2;
+
+      // Clip inside vessel for specular sheen, glaze wave, and Ru-ware ice crackles
+      ctx.save();
+      traceVessel();
+      ctx.clip();
+
+      // Soft curved ceramic specular highlight strip along left shoulder
+      const specGrad = ctx.createLinearGradient(cx - bellyW * 0.55, baseY - vesselH, cx - bellyW * 0.15, baseY);
+      specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+      specGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
+      specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = specGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx - bellyW * 0.36, baseY - vesselH * 0.48, 12, vesselH * 0.42, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Step 3: Liquid Glaze Dipping Wave
+      if (stepIdx === 3) {
+        const waveY = baseY - 76 + Math.sin(phase * 2.1) * 14;
+        ctx.fillStyle = 'rgba(218, 240, 236, 0.24)';
+        ctx.beginPath();
+        ctx.moveTo(cx - 80, waveY);
+        ctx.quadraticCurveTo(cx, waveY + Math.cos(phase * 2.1) * 12, cx + 80, waveY);
+        ctx.lineTo(cx + 80, baseY + 12);
+        ctx.lineTo(cx - 80, baseY + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(235, 248, 246, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 60, waveY);
+        ctx.quadraticCurveTo(cx, waveY + Math.cos(phase * 2.1) * 12, cx + 60, waveY);
+        ctx.stroke();
+      }
+
+      // Step 5: Fine Branching Golden Ice Crackle Network + Pearlescent Sheen
+      if (stepIdx === 5) {
+        const sheen = 0.34 + Math.sin(phase * 1.4) * 0.16;
+        ctx.strokeStyle = `rgba(244, 228, 188, ${sheen.toFixed(2)})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(cx - 24, baseY - 122);
+        ctx.lineTo(cx - 4, baseY - 94);
+        ctx.lineTo(cx - 22, baseY - 66);
+        ctx.lineTo(cx - 8, baseY - 34);
+        ctx.moveTo(cx - 4, baseY - 94);
+        ctx.lineTo(cx + 22, baseY - 78);
+        ctx.lineTo(cx + 8, baseY - 46);
+        ctx.lineTo(cx + 26, baseY - 22);
+        ctx.moveTo(cx - 22, baseY - 66);
+        ctx.lineTo(cx - 40, baseY - 52);
+        ctx.moveTo(cx + 22, baseY - 78);
+        ctx.lineTo(cx + 42, baseY - 64);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Subtle rim outline
+      traceVessel();
+      ctx.strokeStyle = stepIdx === 4 ? 'rgba(255, 214, 138, 0.6)' : 'rgba(244, 239, 230, 0.34)';
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      // Step 3: Liquid Glaze Dipping Sheen (蘸釉施彩)
-      if (stepIdx === 3) {
-        ctx.strokeStyle = 'rgba(218, 236, 232, 0.42)';
-        ctx.lineWidth = 1.6;
-        const waveY = baseY - 76 + Math.sin(phase * 2.2) * 14;
-        ctx.beginPath();
-        ctx.moveTo(cx - 46, waveY);
-        ctx.quadraticCurveTo(cx, waveY + Math.cos(phase * 2.2) * 10, cx + 46, waveY);
-        ctx.stroke();
-      }
+      // 3D Elliptical Vessel Mouth Opening
+      ctx.fillStyle = stepIdx === 4 ? '#7A250F' : '#131717';
+      ctx.strokeStyle = 'rgba(244, 239, 230, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - vesselH, neckW, Math.max(4, neckW * 0.24), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-      // Step 4: Roaring Kiln Flames (满窑烈火)
+      // Step 4: Layered Roaring Dragon-Kiln Flames & Floating Embers
       if (stepIdx === 4) {
         for (let f = 0; f < 9; f++) {
-          const fx = cx - 80 + f * 20;
-          const fh = 38 + Math.sin(phase * 4 + f * 1.3) * 18;
-          ctx.fillStyle = f % 2 === 0 ? 'rgba(235, 118, 42, 0.5)' : 'rgba(244, 192, 86, 0.42)';
+          const fx = cx - 82 + f * 20.5;
+          const fh = 42 + Math.sin(phase * 3.8 + f * 1.3) * 18;
+          const flameGrad = ctx.createLinearGradient(fx, baseY + 16, fx, baseY - fh);
+          flameGrad.addColorStop(0, 'rgba(225, 76, 26, 0.62)');
+          flameGrad.addColorStop(0.55, 'rgba(245, 166, 56, 0.45)');
+          flameGrad.addColorStop(1, 'rgba(255, 232, 152, 0)');
+          ctx.fillStyle = flameGrad;
           ctx.beginPath();
-          ctx.moveTo(fx - 8, baseY + 18);
-          ctx.quadraticCurveTo(fx, baseY - fh, fx + 8, baseY + 18);
+          ctx.moveTo(fx - 10, baseY + 18);
+          ctx.quadraticCurveTo(fx + Math.sin(phase * 2 + f) * 6, baseY - fh, fx + 10, baseY + 18);
           ctx.fill();
         }
-      }
-
-      // Step 5: Fine Ru-ware Golden Ice Crackle Network (冰裂开片) + gentle jade sheen
-      if (stepIdx === 5) {
-        const sheen = 0.38 + Math.sin(phase * 1.6) * 0.18;
-        ctx.strokeStyle = `rgba(244, 232, 198, ${sheen.toFixed(2)})`;
-        ctx.lineWidth = 0.95;
-        ctx.beginPath();
-        ctx.moveTo(cx - 22, baseY - 108);
-        ctx.lineTo(cx + 4, baseY - 78);
-        ctx.lineTo(cx - 18, baseY - 46);
-        ctx.moveTo(cx + 4, baseY - 78);
-        ctx.lineTo(cx + 32, baseY - 62);
-        ctx.lineTo(cx + 12, baseY - 26);
-        ctx.stroke();
+        // Rising glowing kiln sparks
+        for (let s = 0; s < 10; s++) {
+          const prog = (phase * 0.45 + s * 0.13) % 1;
+          const sx = cx - 70 + ((s * 37) % 140) + Math.sin(phase * 2 + s) * 8;
+          const sy = baseY - prog * 175;
+          ctx.fillStyle = `rgba(255, 224, 148, ${(1 - prog) * 0.78})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       ctx.restore();
@@ -660,23 +795,23 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
   }, [stepIdx]);
 
   return (
-    <div className="border border-[#D4B278]/25 bg-[#101312]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/18 px-5 py-3.5">
+    <div className="lacquer-panel overflow-hidden rounded-[6px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/14 px-5 py-4">
         <div className="flex items-center gap-2.5">
           <Flame className="h-4 w-4 text-[#7C948A]" />
           <span className="text-sm tracking-[0.2em] text-[#F4EFE6]">
-            一境一交互 · 制瓷六步工坊与草木染 / 古窑色卡实验室
+            制瓷六步工坊与草木染 · 古窑色卡
           </span>
         </div>
-        <span className="font-mono-sc text-[11px] text-[#D4B278]">
+        <span className="text-[11px] tracking-[0.12em] text-[#D4B278]/82">
           步进体验制瓷工艺演进 · 调配东方草木与窑变釉色
         </span>
       </div>
 
       {/* Top Section: 6-Step Ceramic Craft Evolution */}
       <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-12">
-        <div className="border border-[#D4B278]/20 bg-[#0E1010] p-4 lg:col-span-6">
-          <canvas ref={canvasRef} width={440} height={240} className="block h-[220px] w-full" />
+        <div className="rounded-[5px] border border-[#D4B278]/18 bg-[#0D1010] p-4 lg:col-span-6">
+          <canvas ref={canvasRef} width={440} height={240} className="block h-[220px] w-full rounded-[4px]" />
           <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
             {CERAMIC_STEPS.map((st, idx) => (
               <button
@@ -687,10 +822,10 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                   setStepIdx(idx);
                   onUnlockSeal();
                 }}
-                className={`border py-1.5 text-center text-[11px] tracking-[0.1em] transition-colors ${
+                className={`rounded-[4px] border py-1.5 text-center text-[11px] tracking-[0.1em] transition-all ${
                   stepIdx === idx
                     ? 'border-[#7C948A] bg-[#7C948A]/22 text-[#F4EFE6]'
-                    : 'border-[#F4EFE6]/12 text-[#F4EFE6]/58 hover:text-[#F4EFE6]'
+                    : 'border-[#F4EFE6]/10 text-[#F4EFE6]/58 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
                 }`}
               >
                 <div className="font-mono-sc text-[9px] text-[#D4B278]">{st.step}</div>
@@ -698,7 +833,7 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
               </button>
             ))}
           </div>
-          <div className="mt-3 border-t border-[#D4B278]/15 pt-3">
+          <div className="mt-3 border-t border-[#D4B278]/14 pt-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-medium tracking-[0.16em] text-[#D4B278]">
                 工序 {activeStep.step} · {activeStep.name}
@@ -709,27 +844,27 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                   setAutoPlaySteps((v) => !v);
                   onUnlockSeal();
                 }}
-                className={`border px-2.5 py-1 text-[11px] tracking-[0.14em] transition-colors ${
+                className={`rounded-[4px] border px-2.5 py-1 text-[11px] tracking-[0.14em] transition-colors ${
                   autoPlaySteps
-                    ? 'border-[#B5312A] bg-[#B5312A]/20 text-[#F4EFE6]'
-                    : 'border-[#D4B278]/40 text-[#D4B278] hover:bg-[#D4B278]/12'
+                    ? 'border-[#C64738] bg-[#B5312A]/22 text-[#F4EFE6]'
+                    : 'border-[#D4B278]/38 text-[#D4B278] hover:bg-[#D4B278]/12'
                 }`}
               >
                 {autoPlaySteps ? '暂停自动演进' : '自动演进六步'}
               </button>
             </div>
             <p className="mt-1.5 text-xs leading-6 text-[#F4EFE6]/82">{activeStep.desc}</p>
-            <p className="mt-1 text-[11px] text-[#7C948A]">{activeStep.quote}</p>
+            <p className="mt-1 text-[11px] text-[#8FB0A8]">{activeStep.quote}</p>
           </div>
         </div>
 
         {/* Right Section: Botanical Dye & Ancient Kiln Glaze Color Lab */}
-        <div className="flex flex-col justify-between border border-[#D4B278]/20 bg-[#141716] p-5 lg:col-span-6">
+        <div className="lacquer-subcard flex flex-col justify-between rounded-[5px] p-5 lg:col-span-6">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono-sc text-[10px] tracking-[0.2em] text-[#D4B278]">
+              <span className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.2em] text-[#D4B278]">
                 <Palette className="h-3.5 w-3.5" />
-                <span>ORIENTAL CHROMATICS · 染缸与窑火调色</span>
+                <span>染缸与窑火调色</span>
               </span>
               <div className="flex gap-1.5">
                 <button
@@ -739,10 +874,10 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                     setSwatchIdx(0);
                     onUnlockSeal();
                   }}
-                  className={`border px-2.5 py-1 text-[11px] tracking-[0.14em] ${
+                  className={`rounded-[4px] border px-2.5 py-1 text-[11px] tracking-[0.14em] transition-colors ${
                     labTab === 'glaze'
-                      ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                      : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60'
+                      ? 'border-[#D4B278]/65 bg-[#D4B278]/15 text-[#F4EFE6]'
+                      : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35'
                   }`}
                 >
                   古窑火候
@@ -754,10 +889,10 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                     setSwatchIdx(0);
                     onUnlockSeal();
                   }}
-                  className={`border px-2.5 py-1 text-[11px] tracking-[0.14em] ${
+                  className={`rounded-[4px] border px-2.5 py-1 text-[11px] tracking-[0.14em] transition-colors ${
                     labTab === 'dye'
-                      ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                      : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60'
+                      ? 'border-[#D4B278]/65 bg-[#D4B278]/15 text-[#F4EFE6]'
+                      : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35'
                   }`}
                 >
                   草木染缸
@@ -774,10 +909,10 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                     setSwatchIdx(idx);
                     onUnlockSeal();
                   }}
-                  className={`border px-3 py-1.5 text-xs tracking-[0.14em] ${
+                  className={`rounded-[4px] border px-3 py-1.5 text-xs tracking-[0.14em] transition-colors ${
                     swatchIdx === idx
-                      ? 'border-[#D4B278] text-[#D4B278]'
-                      : 'border-[#F4EFE6]/15 text-[#F4EFE6]/65'
+                      ? 'border-[#D4B278]/65 bg-[#D4B278]/10 text-[#D4B278]'
+                      : 'border-[#F4EFE6]/12 text-[#F4EFE6]/65 hover:border-[#D4B278]/35'
                   }`}
                 >
                   {sw.name}
@@ -787,14 +922,14 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
 
             {/* Live Blended Swatch Preview Plate */}
             <div
-              className="mt-4 flex h-32 items-end justify-between border border-[#F4EFE6]/20 p-4 transition-colors duration-200"
+              className="mt-4 flex h-32 items-end justify-between rounded-[5px] border border-[#F4EFE6]/16 p-4 shadow-inner transition-colors duration-200"
               style={{
                 backgroundColor: mixedColor,
                 backgroundImage:
-                  'linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 55%)',
+                  'radial-gradient(circle at 22% 18%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 58%)',
               }}
             >
-              <div className="bg-[#0B0A09]/78 px-3 py-1.5">
+              <div className="lacquer-glass rounded-[4px] px-3 py-1.5">
                 <div className="text-xs font-medium tracking-[0.16em] text-[#F4EFE6]">
                   {activeSwatch.name}
                 </div>
@@ -821,7 +956,7 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                   onUnlockSeal();
                 }}
                 aria-label="调节古窑温度或草木浸染遍数"
-                className="h-1 flex-1 cursor-pointer accent-[#7C948A]"
+                className="gilded-range flex-1"
               />
               <span className="text-xs text-[#F4EFE6]/65">
                 {labTab === 'glaze' ? '1330°C 窑变' : '九染深醇'}
@@ -829,25 +964,25 @@ export const BaigongLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
             </div>
           </div>
 
-          <p className="mt-4 border-t border-[#D4B278]/15 pt-3 text-xs leading-6 text-[#F4EFE6]/72">
+          <p className="mt-4 border-t border-[#D4B278]/14 pt-3 text-xs leading-6 text-[#F4EFE6]/74">
             {activeSwatch.note}
           </p>
         </div>
       </div>
 
       {/* Bottom 文房四宝宣纸长案 */}
-      <div className="border-t border-[#D4B278]/18 bg-[#EFE7D6] px-5 py-4 text-[#1A1916]">
-        <div className="mb-3 font-mono-sc text-[10px] tracking-[0.22em] text-[#2E5A58]">
-          FOUR TREASURES OF THE STUDY · 文房四宝宣纸长案
+      <div className="xuan-surface border-t border-[#D4B278]/18 px-5 py-4 text-[#1A1916]">
+        <div className="mb-3 text-[11px] tracking-[0.22em] text-[#2E5A58]">
+          文房四宝宣纸长案
         </div>
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {FOUR_TREASURES.map((item) => (
-            <div key={item.name} className="border border-[#1A1916]/16 bg-[#F6F0E4] p-3">
+            <div key={item.name} className="rounded-[4px] border border-[#1A1916]/14 bg-[#F8F2E7]/90 p-3.5 shadow-sm">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-medium tracking-[0.18em] text-[#1A1916]">
                   {item.name}
                 </span>
-                <span className="font-mono-sc text-[10px] text-[#2E5A58]">{item.origin}</span>
+                <span className="text-[10px] tracking-[0.1em] text-[#2E5A58]">{item.origin}</span>
               </div>
               <p className="mt-1.5 text-[11px] leading-5 text-[#1A1916]/72">{item.detail}</p>
             </div>

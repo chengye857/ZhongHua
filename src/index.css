@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #08080a;
+  --bg-obsidian: #0a0908;
+  --bg-lacquer: #13100e;
+  --bg-lacquer-elevated: #1a1512;
   --gold: #d4b278;
-  --gold-soft: rgba(212, 178, 120, 0.35);
+  --gold-soft: rgba(212, 178, 120, 0.24);
+  --hairline: rgba(212, 178, 120, 0.14);
   --vermilion: #b5312a;
   --ivory: #f4efe6;
   --ivory-muted: rgba(244, 239, 230, 0.68);
@@ -49,19 +52,64 @@ body.theme-silk {
   font-variant-numeric: tabular-nums;
 }
 
+/* Warm Lacquer & Xuan-Paper Surface Primitives (replaces harsh nested 1px boxes) */
+.lacquer-panel {
+  border-radius: 6px;
+  border: 1px solid rgba(212, 178, 120, 0.14);
+  background: linear-gradient(180deg, rgba(26, 22, 19, 0.94) 0%, rgba(16, 13, 11, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 239, 230, 0.055),
+    0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.lacquer-subcard {
+  border-radius: 4px;
+  border: 1px solid rgba(244, 239, 230, 0.07);
+  background: rgba(13, 11, 10, 0.68);
+  box-shadow: inset 0 1px 0 rgba(244, 239, 230, 0.03);
+}
+
+.lacquer-glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 4px;
+  border: 1px solid rgba(212, 178, 120, 0.16);
+  background: rgba(14, 12, 10, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 239, 230, 0.05),
+    0 12px 28px rgba(0, 0, 0, 0.34);
+}
+
+.xuan-surface {
+  border-radius: 4px;
+  border: 1px solid rgba(26, 25, 22, 0.12);
+  background: linear-gradient(180deg, #f5efe2 0%, #ede3cf 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 12px 30px rgba(26, 25, 22, 0.14);
+}
+
+.seal-badge {
+  border-radius: 2px;
+  border: 1px solid rgba(181, 49, 42, 0.85);
+  background: rgba(181, 49, 42, 0.12);
+  color: #dc4a42;
+  box-shadow: inset 0 0 0 1px rgba(181, 49, 42, 0.22);
+}
+
 /* Vignette & subtle Xuan paper film grain overlays */
 .vignette-layer {
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(circle at center, transparent 40%, rgba(5, 4, 4, 0.82) 100%);
+  background: radial-gradient(circle at center, transparent 42%, rgba(7, 6, 5, 0.78) 100%);
   transition: opacity 0.85s ease, background 0.85s ease;
 }
 
 body.theme-silk .vignette-layer {
-  opacity: 0.24;
-  background: radial-gradient(circle at center, transparent 56%, rgba(154, 138, 108, 0.42) 100%);
+  opacity: 0.22;
+  background: radial-gradient(circle at center, transparent 58%, rgba(154, 138, 108, 0.38) 100%);
 }
 
 .film-grain-layer {
@@ -69,7 +117,7 @@ body.theme-silk .vignette-layer {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  opacity: 0.04;
+  opacity: 0.036;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -78,6 +126,37 @@ body.theme-silk .vignette-layer {
 .writing-vertical {
   writing-mode: vertical-rl;
   text-orientation: upright;
+}
+
+/* Organic Entrance & Tab Transitions */
+@keyframes silkModalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes silkFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-silk-modal {
+  animation: silkModalIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-silk-content {
+  animation: silkFadeUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Scroll hint hairline drop */
@@ -124,7 +203,7 @@ body.theme-silk .cursor-dot {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(212, 178, 120, 0.48);
+  border: 1px solid rgba(212, 178, 120, 0.45);
   pointer-events: none;
   z-index: 998;
   display: flex;
@@ -142,29 +221,29 @@ body.theme-silk .cursor-dot {
 }
 
 body.theme-silk .cursor-ring {
-  border-color: rgba(26, 25, 22, 0.35);
+  border-color: rgba(26, 25, 22, 0.32);
   color: var(--ink);
 }
 
 .cursor-ring.is-hover {
-  width: 58px;
-  height: 58px;
+  width: 56px;
+  height: 56px;
   border-color: var(--gold);
-  background: rgba(212, 178, 120, 0.14);
+  background: rgba(212, 178, 120, 0.12);
 }
 
 .cursor-ring.is-drag-mode {
-  width: 78px;
-  height: 78px;
-  border-color: rgba(212, 178, 120, 0.72);
-  background: rgba(12, 9, 7, 0.65);
+  width: 76px;
+  height: 76px;
+  border-color: rgba(212, 178, 120, 0.65);
+  background: rgba(12, 9, 7, 0.58);
 }
 
 .cursor-ring.is-dragging {
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
   border-color: var(--vermilion);
-  background: rgba(181, 49, 42, 0.32);
+  background: rgba(181, 49, 42, 0.28);
 }
 
 /* 3D projected annotation leader cards */
@@ -199,12 +278,13 @@ body.theme-silk .cursor-ring {
   animation: stampShake 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Crisp gilded range thumb for historical timeline ruler */
+/* Unified gilded range slider across all labs & timeline rulers */
 .gilded-range {
   -webkit-appearance: none;
   appearance: none;
   height: 3px;
-  border-radius: 0;
+  border-radius: 999px;
+  background: rgba(244, 239, 230, 0.16);
   outline: none;
 }
 
@@ -213,25 +293,41 @@ body.theme-silk .cursor-ring {
   appearance: none;
   width: 14px;
   height: 14px;
+  border-radius: 999px;
   background: var(--gold);
-  border: 2px solid #0b0a09;
-  box-shadow: 0 0 0 1px var(--gold);
+  border: 2px solid #13100e;
+  box-shadow:
+    0 0 0 1px rgba(212, 178, 120, 0.8),
+    0 2px 8px rgba(0, 0, 0, 0.5);
   cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gilded-range::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+  box-shadow:
+    0 0 0 2px rgba(212, 178, 120, 0.9),
+    0 0 12px rgba(212, 178, 120, 0.35);
 }
 
 .gilded-range::-moz-range-thumb {
   width: 14px;
   height: 14px;
+  border-radius: 999px;
   background: var(--gold);
-  border: 2px solid #0b0a09;
-  border-radius: 0;
-  box-shadow: 0 0 0 1px var(--gold);
+  border: 2px solid #13100e;
+  box-shadow:
+    0 0 0 1px rgba(212, 178, 120, 0.8),
+    0 2px 8px rgba(0, 0, 0, 0.5);
   cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .meridian-drop-line::after,
-  .stamp-shake {
-    animation: none;
+  .stamp-shake,
+  .animate-silk-modal,
+  .animate-silk-content {
+    animation: none !important;
   }
 }

@@ -50,6 +50,15 @@ export interface ArtifactMeta {
 export const SHANSHUI_PANORAMA_URL =
   '/src/assets/images/scroll_shanshui_panorama_1796627007142.jpg';
 
+export const GARDEN_JIANGNAN_URL =
+  '/src/assets/images/garden_jiangnan_scenery_1796729203857.jpg';
+
+export const BROCADE_YUNJIN_URL =
+  '/src/assets/images/brocade_yunjin_texture_1796729205166.jpg';
+
+export const DANQING_ARTWORK_URL =
+  '/src/assets/images/realm_danqing_1796626987878.jpg';
+
 export const REALMS: RealmItem[] = [
   {
     id: '01',
@@ -182,6 +191,7 @@ export const REALMS: RealmItem[] = [
       '天开地辟，星宿列张。盘古开天、女娲补天、夸父逐日、精卫填海，以及《山海经》中奇诡瑰丽的昆仑瑶池与四象灵兽，构筑起华夏先民仰观天文、俯察地理的精神原乡与浪漫宇宙观。',
     accessionCode: 'HX-04 · 山海星象典藏',
     dynastySpan: '上古先秦 — 明清',
+    imageUrl: '/src/assets/images/realm_myth_1796729201484.jpg',
     subDossiers: {
       创世与自然神话: {
         title: '创世与自然神话',
@@ -220,6 +230,7 @@ export const REALMS: RealmItem[] = [
       '春祈秋报，寒暑相推。二十四节气标定农耕与自然的精微呼吸，春节、清明、端午、中秋四时大节串联起团圆、追远与祈福，冠婚丧祭则赋予个体生命以庄严的仪式坐标。',
     accessionCode: 'HX-05 · 节令礼俗典藏',
     dynastySpan: '先秦 — 当代',
+    imageUrl: '/src/assets/images/realm_suishi_1796729202803.jpg',
     subDossiers: {
       四大节: {
         title: '四大节',
@@ -297,6 +308,7 @@ export const REALMS: RealmItem[] = [
       '五味调和，不时不食。山海江河的丰饶物产，在煎炒烹炸蒸焖煨炖的火候流转中幻化出八大菜系与万千风味；一盏宋代点茶、一壶陈年黄酒、一盅四时药膳，皆是东方生活美学的温润回甘。',
     accessionCode: 'HX-07 · 食礼茶酒典藏',
     dynastySpan: '商周 — 当代',
+    imageUrl: '/src/assets/images/realm_zhenxiu_1796729206474.jpg',
     subDossiers: {
       八大菜系: {
         title: '八大菜系',
@@ -365,7 +377,7 @@ export const REALMS: RealmItem[] = [
 export const SCROLL_CHAPTERS: ScrollChapter[] = [
   {
     id: 'kunlun',
-    tag: '卷首 · 神话 / MYTH',
+    tag: '卷首 · 神话',
     shortLabel: '卷首 · 昆仑神话',
     title: '昆仑天际 · 万象肇始',
     desc: '石青与石绿层叠染就昆仑仙山，云海流转之间，创世神祇与上古灵兽隐现于苍茫天际，拉开华夏文明的史诗长卷。',
@@ -412,9 +424,9 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
 export const ARTIFACT_META: ArtifactMeta[] = [
   {
     id: 0,
-    code: '01 / YINGZAO',
+    code: '01 · 营造',
     tabLabel: '营造 · 宋式斗拱',
-    eyebrow: 'YINGZAO / 营造法式 · 榫卯解构',
+    eyebrow: '营造法式 · 榫卯解构',
     title: '宋式木构斗拱',
     desc: '不用一钉一铆，全凭斗、拱、昂、枋层层咬合出挑，将屋顶千钧之重化于无形。滚动滚轮拆解构件，继续下滚即化作八角大殿。',
     dynasty: '北宋 · 李诫《营造法式》',
@@ -423,9 +435,9 @@ export const ARTIFACT_META: ArtifactMeta[] = [
   },
   {
     id: 1,
-    code: '02 / BAIGONG',
+    code: '02 · 百工',
     tabLabel: '百工 · 汝窑天青',
-    eyebrow: 'BAIGONG / 陶瓷冶铸 · 釉胎分层',
+    eyebrow: '陶瓷冶铸 · 釉胎分层',
     title: '汝窑天青长颈瓶',
     desc: '“雨过天青云破处”，胎骨细腻如香灰，外覆玛瑙入釉之天青冰裂纹。向下滚动可剥离釉层与内胎，透视宋代官窑造物肌理。',
     dynasty: '北宋 · 汝州清凉寺官窑',
@@ -434,9 +446,9 @@ export const ARTIFACT_META: ArtifactMeta[] = [
   },
   {
     id: 2,
-    code: '03 / HUAFU',
+    code: '03 · 华服',
     tabLabel: '华服 · 鎏金冠饰',
-    eyebrow: 'HUAFU / 配饰妆容 · 鎏金点翠',
+    eyebrow: '配饰妆容 · 鎏金点翠',
     title: '鎏金点翠凤冠',
     desc: '以金丝累作流云冠架，嵌翡翠主珠与点翠羽翼，垂以珍珠步摇。向下滚动拆解礼制配饰的精微层级结构。',
     dynasty: '明代 · 宫廷花丝镶嵌',

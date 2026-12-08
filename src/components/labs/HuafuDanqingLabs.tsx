@@ -9,7 +9,11 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
-import { SHANSHUI_PANORAMA_URL } from '../../data/realms';
+import {
+  BROCADE_YUNJIN_URL,
+  DANQING_ARTWORK_URL,
+  SHANSHUI_PANORAMA_URL,
+} from '../../data/realms';
 
 interface LabProps {
   onUnlockSeal: () => void;
@@ -131,154 +135,267 @@ const GarmentDiagram: React.FC<{
   onSelectAnchor: (idx: number) => void;
 }> = ({ spec, activeAnchorIdx, onSelectAnchor }) => {
   const [c1, c2, c3] = spec.palette;
+  const uid = spec.id;
   return (
-    <div className="relative h-full w-full select-none bg-[#120F0E]">
+    <div className="relative h-full w-full select-none bg-[#100D0B]">
       <svg viewBox="0 0 400 460" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <radialGradient id={`glow-${spec.id}`} cx="50%" cy="42%" r="55%">
+          <radialGradient id={`aura-${uid}`} cx="50%" cy="44%" r="54%">
             <stop offset="0%" stopColor={c1} stopOpacity="0.34" />
+            <stop offset="55%" stopColor={c3} stopOpacity="0.12" />
             <stop offset="100%" stopColor="#0D0B0A" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id={`silk-main-${uid}`} x1="0%" y1="0%" x2="100%" y2="20%">
+            <stop offset="0%" stopColor={c1} stopOpacity="0.52" />
+            <stop offset="32%" stopColor={c1} stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#F4EFE6" stopOpacity="0.22" />
+            <stop offset="76%" stopColor={c1} stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#0B0908" stopOpacity="0.72" />
+          </linearGradient>
+          <linearGradient id={`silk-body-${uid}`} x1="15%" y1="0%" x2="88%" y2="100%">
+            <stop offset="0%" stopColor={c1} stopOpacity="0.95" />
+            <stop offset="48%" stopColor={c1} stopOpacity="0.76" />
+            <stop offset="100%" stopColor="#140F0D" stopOpacity="0.92" />
+          </linearGradient>
+          <linearGradient id={`silk-sec-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={c3} stopOpacity="0.85" />
+            <stop offset="52%" stopColor={c3} stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#100D0C" stopOpacity="0.88" />
+          </linearGradient>
+          <linearGradient id={`gold-trim-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#A6824B" />
+            <stop offset="50%" stopColor="#F0D7A1" />
+            <stop offset="100%" stopColor="#9C7842" />
+          </linearGradient>
+          <linearGradient id={`pibo-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor={c2} stopOpacity="0.82" />
+            <stop offset="50%" stopColor="#F4E4BE" stopOpacity="0.48" />
+            <stop offset="100%" stopColor={c2} stopOpacity="0.16" />
+          </linearGradient>
+          <filter id={`cloth-shadow-${uid}`} x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#000000" floodOpacity="0.55" />
+          </filter>
         </defs>
-        <rect width="400" height="460" fill={`url(#glow-${spec.id})`} />
-        {/* Architectural grid & measurement hairline */}
-        <line x1="200" y1="24" x2="200" y2="436" stroke="#D4B278" strokeOpacity="0.14" strokeDasharray="3 5" />
-        <circle cx="200" cy="64" r="22" fill="none" stroke="#D4B278" strokeOpacity="0.45" strokeWidth="1.2" />
+
+        <rect width="400" height="460" fill={`url(#aura-${uid})`} />
+
+        {/* Subtle museum drafting halo & vertical meridian */}
+        <circle cx="200" cy="228" r="168" fill="none" stroke="#D4B278" strokeOpacity="0.08" strokeWidth="0.9" />
+        <line x1="200" y1="26" x2="200" y2="434" stroke="#D4B278" strokeOpacity="0.14" strokeDasharray="3 5" />
+        {/* Ground pedestal shadow */}
+        <ellipse cx="200" cy="418" rx="92" ry="12" fill="#000000" fillOpacity="0.52" />
+        {/* Stylised head halo */}
+        <circle cx="200" cy="64" r="22" fill="none" stroke={`url(#gold-trim-${uid})`} strokeOpacity="0.52" strokeWidth="1.2" />
+        <circle cx="200" cy="64" r="14" fill="#D4B278" fillOpacity="0.08" />
 
         {spec.silhouetteType === 'tang' && (
-          <g>
-            {/* Flowing Silk Pibo */}
+          <g filter={`url(#cloth-shadow-${uid})`}>
+            {/* Flowing translucent silk Pibo */}
             <path
-              d="M115 110 C60 150, 62 270, 92 365 M285 110 C342 155, 340 270, 308 365"
+              d="M120 112 C62 152, 62 272, 92 368 M280 112 C338 152, 338 272, 308 368"
               fill="none"
-              stroke={c2}
-              strokeWidth="9"
-              strokeOpacity="0.45"
+              stroke={`url(#pibo-${uid})`}
+              strokeWidth="12"
               strokeLinecap="round"
             />
-            {/* Wide Sleeves */}
             <path
-              d="M168 102 L92 146 L108 232 L162 192 Z M232 102 L308 146 L292 232 L238 192 Z"
-              fill={c3}
+              d="M120 112 C68 156, 70 268, 96 364 M280 112 C332 156, 330 268, 304 364"
+              fill="none"
+              stroke="#F4EFE6"
+              strokeOpacity="0.28"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            {/* Wide gauze sleeves */}
+            <path
+              d="M168 102 L90 148 Q98 198 108 236 L162 194 Z M232 102 L310 148 Q302 198 292 236 L238 194 Z"
+              fill={`url(#silk-sec-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.15"
+            />
+            {/* High-waisted Chest-tie Ruqun */}
+            <path
+              d="M165 128 L235 128 Q262 270 280 412 Q200 422 120 412 Q138 270 165 128 Z"
+              fill={`url(#silk-body-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.35"
+            />
+            {/* Silk sheen overlay */}
+            <path
+              d="M165 128 L235 128 Q262 270 280 412 Q200 422 120 412 Q138 270 165 128 Z"
+              fill={`url(#silk-main-${uid})`}
               fillOpacity="0.45"
-              stroke={c2}
-              strokeWidth="1.2"
             />
-            {/* High-waisted Chest-tie Skirt */}
-            <path
-              d="M166 130 L234 130 L278 410 L122 410 Z"
-              fill={c1}
-              fillOpacity="0.72"
-              stroke={c2}
-              strokeWidth="1.4"
-            />
-            {/* Pleat stripes */}
-            {[-48, -28, -10, 10, 28, 48].map((dx) => (
-              <line
+            {/* Alternating pleated silk panels */}
+            {[-46, -26, -8, 8, 26, 46].map((dx, i) => (
+              <path
                 key={dx}
-                x1={200 + dx * 0.45}
-                y1="132"
-                x2={200 + dx * 1.35}
-                y2="408"
-                stroke={c2}
-                strokeOpacity="0.35"
-                strokeWidth="1"
+                d={`M${200 + dx * 0.44} 132 Q${200 + dx * 0.88} 274 ${200 + dx * 1.4} 412`}
+                fill="none"
+                stroke={i % 2 === 0 ? '#F4E4BE' : '#220C0A'}
+                strokeOpacity={i % 2 === 0 ? 0.34 : 0.38}
+                strokeWidth={i % 2 === 0 ? 1.1 : 1.5}
               />
             ))}
-            {/* Chest ribbon */}
-            <rect x="164" y="124" width="72" height="10" fill={c2} fillOpacity="0.85" />
-            <path d="M196 134 L182 260 M204 134 L218 268" stroke={c2} strokeWidth="2.5" strokeOpacity="0.8" />
+            {/* Embroidered chest sash & fluttering ribbons */}
+            <rect x="163" y="122" width="74" height="12" rx="2" fill={`url(#gold-trim-${uid})`} />
+            <path
+              d="M195 134 Q188 196 180 264 M205 134 Q212 204 220 272"
+              fill="none"
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            />
           </g>
         )}
 
         {spec.silhouetteType === 'ming' && (
-          <g>
-            {/* Stand collar & Pipa sleeves Jacket */}
-            <path
-              d="M188 88 L212 88 L212 104 L188 104 Z"
-              fill={c2}
-              fillOpacity="0.75"
-              stroke={c2}
-            />
+          <g filter={`url(#cloth-shadow-${uid})`}>
+            {/* Stand collar with twin gold clasps */}
+            <rect x="187" y="88" width="26" height="16" rx="2" fill={`url(#gold-trim-${uid})`} />
+            <circle cx="195" cy="96" r="1.8" fill="#1C1612" />
+            <circle cx="205" cy="96" r="1.8" fill="#1C1612" />
+            {/* Pipa wide-sleeve Ming jacket */}
             <path
               d="M162 104 L238 104 L298 158 C312 204, 294 236, 260 228 L244 268 L156 268 L140 228 C106 236, 88 204, 102 158 Z"
-              fill={c1}
-              fillOpacity="0.8"
-              stroke={c2}
-              strokeWidth="1.4"
+              fill={`url(#silk-body-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.35"
             />
-            {/* Cloud collar ornament */}
+            {/* Cloud collar brocade ornament (云肩) */}
             <path
-              d="M158 110 Q200 156 242 110 Q200 132 158 110 Z"
-              fill={c2}
-              fillOpacity="0.45"
+              d="M152 108 Q176 144 200 156 Q224 144 248 108 Q224 126 200 132 Q176 126 152 108 Z"
+              fill={`url(#gold-trim-${uid})`}
+              fillOpacity="0.58"
+              stroke="#F4E4BE"
+              strokeWidth="0.9"
             />
-            {/* Mamian Skirt: flat front panel + side deep pleats */}
+            {/* Mamian skirt base */}
             <path
-              d="M156 268 L244 268 L272 412 L128 412 Z"
+              d="M156 268 L244 268 L274 412 Q200 419 126 412 Z"
+              fill={`url(#silk-sec-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.35"
+            />
+            {/* Side deep pleats */}
+            {[-42, -32, -22, 22, 32, 42].map((dx) => (
+              <line
+                key={dx}
+                x1={200 + dx * 0.72}
+                y1="270"
+                x2={200 + dx * 1.42}
+                y2="411"
+                stroke="#0B0908"
+                strokeOpacity="0.42"
+                strokeWidth="1.4"
+              />
+            ))}
+            {/* Flat front Mamian panel */}
+            <path
+              d="M180 268 L220 268 L226 413 L174 413 Z"
               fill={c3}
-              fillOpacity="0.78"
-              stroke={c2}
+              fillOpacity="0.9"
+              stroke={`url(#gold-trim-${uid})`}
               strokeWidth="1.4"
             />
-            {/* Flat front Mamian door */}
-            <path d="M182 268 L218 268 L224 412 L176 412 Z" fill={c3} stroke={c2} strokeWidth="1.3" />
-            {/* Gold brocade knee band (膝襕) */}
-            <rect x="137" y="362" width="126" height="28" fill={c2} fillOpacity="0.4" stroke={c2} strokeWidth="1" />
+            {/* Gilded knee brocade band (膝襕) */}
+            <rect
+              x="136"
+              y="362"
+              width="128"
+              height="28"
+              fill={`url(#gold-trim-${uid})`}
+              fillOpacity="0.45"
+              stroke="#F4E4BE"
+              strokeWidth="1"
+            />
+            <line x1="138" y1="369" x2="262" y2="369" stroke="#F4E4BE" strokeOpacity="0.5" strokeDasharray="4 4" />
+            <line x1="136" y1="383" x2="264" y2="383" stroke="#F4E4BE" strokeOpacity="0.5" strokeDasharray="4 4" />
           </g>
         )}
 
         {spec.silhouetteType === 'han' && (
-          <g>
+          <g filter={`url(#cloth-shadow-${uid})`}>
             {/* Wide Han sleeves */}
             <path
-              d="M162 104 L88 148 L96 242 L158 214 Z M238 104 L312 148 L304 242 L242 214 Z"
-              fill={c1}
-              fillOpacity="0.72"
-              stroke={c2}
-              strokeWidth="1.8"
-            />
-            {/* Curved-hem Quju body */}
-            <path
-              d="M160 104 L240 104 L268 412 L132 412 Z"
-              fill={c1}
-              fillOpacity="0.82"
-              stroke={c2}
+              d="M162 104 L88 148 L96 244 L158 214 Z M238 104 L312 148 L304 244 L242 214 Z"
+              fill={`url(#silk-body-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
               strokeWidth="1.6"
             />
-            {/* Cross collar right lapel (交领右衽) + helical wrap */}
+            {/* Quju curved-hem robe */}
             <path
-              d="M174 102 L222 158 L148 256 L252 346"
-              fill="none"
-              stroke={c2}
-              strokeWidth="6"
-              strokeOpacity="0.82"
+              d="M160 104 L240 104 L268 412 Q200 420 132 412 Z"
+              fill={`url(#silk-body-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.5"
             />
-            <rect x="155" y="198" width="90" height="16" fill={c3} stroke={c2} strokeWidth="1.2" />
+            {/* Cross-collar right lapel + helical wrap brocade band */}
+            <path
+              d="M174 102 L222 158 L148 258 L254 348"
+              fill="none"
+              stroke="#120E0D"
+              strokeWidth="11"
+              strokeLinecap="round"
+            />
+            <path
+              d="M174 102 L222 158 L148 258 L254 348"
+              fill="none"
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="5.2"
+              strokeLinecap="round"
+            />
+            {/* Waist jade-accented belt */}
+            <rect x="154" y="198" width="92" height="16" rx="2" fill="#181513" stroke={`url(#gold-trim-${uid})`} strokeWidth="1.2" />
+            <circle cx="200" cy="206" r="4.5" fill={`url(#gold-trim-${uid})`} />
           </g>
         )}
 
         {spec.silhouetteType === 'song' && (
-          <g>
-            {/* Slender straight-collar Beizi */}
+          <g filter={`url(#cloth-shadow-${uid})`}>
+            {/* Slender Song sleeves */}
             <path
               d="M166 104 L112 152 L120 228 L164 202 Z M234 104 L288 152 L280 228 L236 202 Z"
-              fill={c1}
-              fillOpacity="0.58"
-              stroke={c2}
-              strokeWidth="1.2"
+              fill={`url(#silk-body-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.15"
             />
-            {/* Inner Bai-die pleated skirt */}
+            {/* Inner pleated silk skirt */}
             <path
-              d="M166 168 L234 168 L258 412 L142 412 Z"
-              fill={c2}
+              d="M166 168 L234 168 L258 412 Q200 418 142 412 Z"
+              fill="#EAE2D0"
               fillOpacity="0.28"
-              stroke={c2}
-              strokeWidth="1.1"
+              stroke="#D4B278"
+              strokeOpacity="0.55"
+              strokeWidth="1"
             />
-            {/* Open front straight-collar panels */}
-            <path d="M164 104 L194 104 L188 378 L148 378 Z" fill={c1} fillOpacity="0.72" stroke={c2} strokeWidth="1.3" />
-            <path d="M206 104 L236 104 L252 378 L212 378 Z" fill={c1} fillOpacity="0.72" stroke={c2} strokeWidth="1.3" />
+            {[-28, -14, 0, 14, 28].map((dx) => (
+              <line
+                key={dx}
+                x1={200 + dx * 0.7}
+                y1="172"
+                x2={200 + dx * 1.3}
+                y2="410"
+                stroke="#EAE2D0"
+                strokeOpacity="0.22"
+                strokeWidth="1"
+              />
+            ))}
+            {/* Open-front straight-collar Beizi panels */}
+            <path
+              d="M164 104 L194 104 L188 380 L148 380 Z"
+              fill={`url(#silk-body-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.25"
+            />
+            <path
+              d="M206 104 L236 104 L252 380 L212 380 Z"
+              fill={`url(#silk-body-${uid})`}
+              stroke={`url(#gold-trim-${uid})`}
+              strokeWidth="1.25"
+            />
+            {/* Delicate pearl necklace */}
+            <path d="M188 118 Q200 130 212 118" fill="none" stroke="#F4EFE6" strokeOpacity="0.72" strokeDasharray="2 3" strokeWidth="2" />
           </g>
         )}
       </svg>
@@ -292,10 +409,10 @@ const GarmentDiagram: React.FC<{
             type="button"
             onClick={() => onSelectAnchor(idx)}
             style={{ left: `${a.x}%`, top: `${a.y}%` }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 border px-2 py-0.5 text-[11px] tracking-[0.14em] transition-colors ${
+            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[3px] border px-2.5 py-0.5 text-[11px] tracking-[0.14em] shadow-md transition-all ${
               active
                 ? 'border-[#D4B278] bg-[#D4B278] text-[#0B0A09]'
-                : 'border-[#D4B278]/70 bg-[#0B0A09]/88 text-[#F4EFE6] hover:border-[#D4B278]'
+                : 'border-[#D4B278]/55 bg-[#0D0B0A]/86 text-[#F4EFE6] backdrop-blur-sm hover:border-[#D4B278]'
             }`}
           >
             {a.title}
@@ -304,7 +421,7 @@ const GarmentDiagram: React.FC<{
       })}
 
       {/* Top dynasty corner caption */}
-      <div className="pointer-events-none absolute left-4 top-4 border border-[#D4B278]/25 bg-[#0B0A09]/85 px-3 py-1.5">
+      <div className="lacquer-glass pointer-events-none absolute left-4 top-4 rounded-[4px] px-3 py-1.5">
         <div className="font-mono-sc text-[10px] tracking-[0.2em] text-[#D4B278]">
           {spec.dynasty}
         </div>
@@ -314,33 +431,76 @@ const GarmentDiagram: React.FC<{
   );
 };
 
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  w: number,
+  h: number,
+) {
+  const imgRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
+  const boxRatio = w / Math.max(1, h);
+  let sx = 0;
+  let sy = 0;
+  let sw = img.naturalWidth;
+  let sh = img.naturalHeight;
+  if (imgRatio > boxRatio) {
+    sw = img.naturalHeight * boxRatio;
+    sx = (img.naturalWidth - sw) * 0.5;
+  } else {
+    sh = img.naturalWidth / boxRatio;
+    sy = (img.naturalHeight - sh) * 0.5;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+}
+
 function drawBrocadeCanvas(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   textile: (typeof BROCADE_TEXTILES)[number],
+  yunjinImg: HTMLImageElement | null,
 ) {
-  ctx.fillStyle = textile.base;
-  ctx.fillRect(0, 0, w, h);
+  ctx.clearRect(0, 0, w, h);
 
-  // Fine silk warp & weft cross-weave texture
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < w; x += 4) {
+  // Layer 1: Genuine woven silk brocade photograph as physical textile base
+  if (yunjinImg && yunjinImg.complete && yunjinImg.naturalWidth > 0) {
+    drawCoverImage(ctx, yunjinImg, w, h);
+    if (textile.pattern === 'wave') {
+      // Enhance Nanjing Yunjin with subtle warm imperial silk sheen
+      const sheen = ctx.createLinearGradient(0, 0, w, h);
+      sheen.addColorStop(0, 'rgba(61, 21, 24, 0.16)');
+      sheen.addColorStop(0.5, 'rgba(216, 179, 108, 0.08)');
+      sheen.addColorStop(1, 'rgba(14, 10, 9, 0.28)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+    // Tint real silk weave for Su embroidery & Miao embroidery
+    ctx.fillStyle = textile.pattern === 'lotus' ? 'rgba(22, 46, 52, 0.78)' : 'rgba(20, 28, 48, 0.8)';
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    ctx.fillStyle = textile.base;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // Fine silk warp & weft cross-weave relief
+  ctx.strokeStyle = 'rgba(255, 248, 232, 0.055)';
+  ctx.lineWidth = 0.8;
+  for (let x = 0; x < w; x += 3) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
     ctx.stroke();
   }
-  for (let y = 0; y < h; y += 4) {
+  for (let y = 0; y < h; y += 3) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
     ctx.stroke();
   }
 
-  // Intricate repeating brocade motifs
-  const step = 76;
+  // Layered painterly embroidery motifs for Su & Miao textiles (or fallback wave)
+  const step = 84;
   for (let gy = 0; gy <= h + step; gy += step) {
     for (let gx = 0; gx <= w + step; gx += step) {
       const ox = gx + (Math.floor(gy / step) % 2 === 0 ? 0 : step / 2);
@@ -348,7 +508,6 @@ function drawBrocadeCanvas(
       ctx.translate(ox, gy);
 
       if (textile.pattern === 'wave') {
-        // Sea-cliff & wave gold-thread motif (海水江崖)
         for (let r = 34; r >= 10; r -= 8) {
           ctx.beginPath();
           ctx.arc(0, 0, r, Math.PI, Math.PI * 2);
@@ -361,46 +520,67 @@ function drawBrocadeCanvas(
         ctx.arc(0, -4, 3.5, 0, Math.PI * 2);
         ctx.fill();
       } else if (textile.pattern === 'lotus') {
-        // Interlocking lotus (缠枝宝相莲)
+        // Su embroidery: fine silk-split shaded lotus petals
         for (let p = 0; p < 8; p++) {
           ctx.save();
           ctx.rotate((p * Math.PI) / 4);
+          const grad = ctx.createLinearGradient(0, -32, 0, -4);
+          grad.addColorStop(0, p % 2 === 0 ? '#E699A2' : '#F3DFB2');
+          grad.addColorStop(1, p % 2 === 0 ? '#7D323E' : '#9B7D48');
           ctx.beginPath();
-          ctx.ellipse(0, -17, 6, 13, 0, 0, Math.PI * 2);
-          ctx.fillStyle = p % 2 === 0 ? textile.accent : textile.gold;
-          ctx.globalAlpha = 0.65;
+          ctx.ellipse(0, -18, 6.5, 14, 0, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.globalAlpha = 0.78;
           ctx.fill();
-          ctx.strokeStyle = textile.gold;
-          ctx.lineWidth = 1;
+          // Fine silk stitch highlights
+          ctx.strokeStyle = 'rgba(248, 238, 214, 0.55)';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(0, -28);
+          ctx.lineTo(0, -8);
           ctx.stroke();
           ctx.restore();
         }
-        ctx.fillStyle = textile.gold;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#E5CFA0';
         ctx.beginPath();
-        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Miao geometric butterfly totem
+        // Miao embroidery: braided horsehair & split-thread butterfly totem
         ctx.strokeStyle = textile.gold;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(0, -24);
-        ctx.lineTo(24, 0);
-        ctx.lineTo(0, 24);
-        ctx.lineTo(-24, 0);
+        ctx.moveTo(0, -28);
+        ctx.lineTo(28, 0);
+        ctx.lineTo(0, 28);
+        ctx.lineTo(-28, 0);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(244, 239, 230, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, -21);
+        ctx.lineTo(21, 0);
+        ctx.lineTo(0, 21);
+        ctx.lineTo(-21, 0);
         ctx.closePath();
         ctx.stroke();
         ctx.fillStyle = textile.accent;
-        ctx.globalAlpha = 0.72;
+        ctx.globalAlpha = 0.84;
         ctx.beginPath();
-        ctx.moveTo(-18, -10);
+        ctx.moveTo(-20, -11);
         ctx.lineTo(0, 0);
-        ctx.lineTo(-18, 10);
+        ctx.lineTo(-20, 11);
         ctx.closePath();
-        ctx.moveTo(18, -10);
+        ctx.moveTo(20, -11);
         ctx.lineTo(0, 0);
-        ctx.lineTo(18, 10);
+        ctx.lineTo(20, 11);
         ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = textile.gold;
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -420,6 +600,8 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
   const [textileIdx, setTextileIdx] = useState(0);
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const loupeCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const yunjinImgRef = useRef<HTMLImageElement | null>(null);
+  const [yunjinLoaded, setYunjinLoaded] = useState(false);
   const [loupePos, setLoupePos] = useState<{
     x: number;
     y: number;
@@ -442,6 +624,16 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
     activeAnchor.side === 'left'
       ? pair.left.anchors[activeAnchor.idx] ?? pair.left.anchors[0]
       : pair.right.anchors[activeAnchor.idx] ?? pair.right.anchors[0];
+
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      yunjinImgRef.current = img;
+      setYunjinLoaded(true);
+    };
+    img.src = BROCADE_YUNJIN_URL;
+  }, []);
 
   const updateSplitFromClientX = (clientX: number) => {
     const box = splitBoxRef.current;
@@ -469,7 +661,7 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
     const srcW = 46;
     const srcH = 46;
     lctx.clearRect(0, 0, loupe.width, loupe.height);
-    lctx.imageSmoothingEnabled = false;
+    lctx.imageSmoothingEnabled = true;
     lctx.drawImage(
       canvas,
       Math.max(0, Math.min(canvas.width - srcW, x * scaleX - srcW / 2)),
@@ -481,8 +673,22 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
       loupe.width,
       loupe.height,
     );
-    // Fine golden optical crosshair inside 4x jade loupe
-    lctx.strokeStyle = 'rgba(212, 178, 120, 0.45)';
+    // Subtle optical convex lens glint & golden crosshair
+    const glint = lctx.createRadialGradient(
+      loupe.width * 0.34,
+      loupe.height * 0.28,
+      4,
+      loupe.width * 0.5,
+      loupe.height * 0.5,
+      loupe.width * 0.55,
+    );
+    glint.addColorStop(0, 'rgba(255, 252, 240, 0.14)');
+    glint.addColorStop(0.7, 'rgba(0, 0, 0, 0)');
+    glint.addColorStop(1, 'rgba(0, 0, 0, 0.26)');
+    lctx.fillStyle = glint;
+    lctx.fillRect(0, 0, loupe.width, loupe.height);
+
+    lctx.strokeStyle = 'rgba(212, 178, 120, 0.5)';
     lctx.lineWidth = 1;
     lctx.beginPath();
     lctx.moveTo(loupe.width / 2 - 10, loupe.height / 2);
@@ -498,9 +704,9 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    drawBrocadeCanvas(ctx, canvas.width, canvas.height, textile);
+    drawBrocadeCanvas(ctx, canvas.width, canvas.height, textile, yunjinImgRef.current);
     renderLoupeSample();
-  }, [mode, textile]);
+  }, [mode, textile, yunjinLoaded]);
 
   const handleLoupePointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
     renderLoupeSample(e.clientX, e.clientY);
@@ -508,23 +714,23 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
   };
 
   return (
-    <div className="border border-[#D4B278]/25 bg-[#120F0E]">
+    <div className="lacquer-panel overflow-hidden rounded-[6px]">
       {/* Lab Top Mode Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/18 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/14 px-5 py-4">
         <div className="flex items-center gap-2.5">
           <SlidersHorizontal className="h-4 w-4 text-[#D4B278]" />
           <span className="text-sm tracking-[0.2em] text-[#F4EFE6]">
-            一境一交互 · 华服形制对比与织锦微距镜
+            华服形制对比与织锦微距镜
           </span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setMode('compare')}
-            className={`border px-3.5 py-1.5 text-xs tracking-[0.16em] transition-colors ${
+            className={`rounded-[4px] border px-3.5 py-1.5 text-xs tracking-[0.16em] transition-all ${
               mode === 'compare'
-                ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60 hover:text-[#F4EFE6]'
+                ? 'border-[#D4B278]/65 bg-[#D4B278]/14 text-[#F4EFE6]'
+                : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
             }`}
           >
             形制卷帘对比
@@ -532,10 +738,10 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
           <button
             type="button"
             onClick={() => setMode('loupe')}
-            className={`border px-3.5 py-1.5 text-xs tracking-[0.16em] transition-colors ${
+            className={`rounded-[4px] border px-3.5 py-1.5 text-xs tracking-[0.16em] transition-all ${
               mode === 'loupe'
-                ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60 hover:text-[#F4EFE6]'
+                ? 'border-[#D4B278]/65 bg-[#D4B278]/14 text-[#F4EFE6]'
+                : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
             }`}
           >
             4× 玉框微距镜
@@ -544,7 +750,7 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
       </div>
 
       {mode === 'compare' ? (
-        <div className="p-5">
+        <div key="compare" className="animate-silk-content p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {GARMENT_PAIRS.map((gp, i) => (
@@ -556,17 +762,17 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                     setActiveAnchor({ side: 'left', idx: 0 });
                     onUnlockSeal();
                   }}
-                  className={`border px-3 py-1.5 text-xs tracking-[0.14em] ${
+                  className={`rounded-[4px] border px-3 py-1.5 text-xs tracking-[0.14em] transition-colors ${
                     pairIdx === i
-                      ? 'border-[#D4B278] text-[#D4B278]'
-                      : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60 hover:text-[#F4EFE6]'
+                      ? 'border-[#D4B278]/65 bg-[#D4B278]/10 text-[#D4B278]'
+                      : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
                   }`}
                 >
                   {gp.label}
                 </button>
               ))}
             </div>
-            <span className="font-mono-sc text-[11px] tracking-[0.14em] text-[#D4B278]/80">
+            <span className="text-[11px] tracking-[0.12em] text-[#D4B278]/78">
               拖动鎏金分割轴对比朝代廓形 · 点击部位看结构考据
             </span>
           </div>
@@ -590,7 +796,7 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
             onPointerCancel={() => {
               splitDraggingRef.current = false;
             }}
-            className="relative h-[400px] w-full cursor-ew-resize touch-none overflow-hidden border border-[#D4B278]/25"
+            className="relative h-[400px] w-full cursor-ew-resize touch-none overflow-hidden rounded-[5px] border border-[#D4B278]/20 shadow-inner"
           >
             {/* Base Right Layer */}
             <div className="absolute inset-0">
@@ -621,16 +827,16 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
 
             {/* Gilded Vertical Divider Line */}
             <div
-              className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-[#D4B278]"
+              className="pointer-events-none absolute inset-y-0 z-10 w-[1.5px] bg-[#D4B278]/90 shadow-[0_0_12px_rgba(212,178,120,0.45)]"
               style={{ left: `${splitPct}%` }}
             >
-              <div className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center border border-[#D4B278] bg-[#0B0A09] text-[#D4B278]">
+              <div className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#D4B278] bg-[#120F0E]/95 text-[#D4B278] shadow-lg">
                 <Move className="h-3.5 w-3.5" />
               </div>
             </div>
 
             {/* Right caption badge */}
-            <div className="pointer-events-none absolute right-4 top-4 border border-[#D4B278]/25 bg-[#0B0A09]/85 px-3 py-1.5 text-right">
+            <div className="lacquer-glass pointer-events-none absolute right-4 top-4 rounded-[4px] px-3 py-1.5 text-right">
               <div className="font-mono-sc text-[10px] tracking-[0.2em] text-[#D4B278]">
                 {pair.right.dynasty}
               </div>
@@ -651,14 +857,17 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                 onUnlockSeal();
               }}
               aria-label="拖动对比两代华服形制"
-              className="h-1 flex-1 cursor-pointer accent-[#D4B278]"
+              className="gilded-range flex-1"
             />
             <span className="text-xs tracking-[0.14em] text-[#F4EFE6]/70">{pair.right.name}</span>
           </div>
 
           {activeNote && (
-            <div className="mt-4 border border-[#D4B278]/30 bg-[#0B0A09] px-4 py-3 text-xs leading-6">
-              <span className="mr-2 font-semibold tracking-[0.16em] text-[#D4B278]">
+            <div
+              key={`${activeAnchor.side}-${activeNote.title}`}
+              className="lacquer-subcard animate-silk-content mt-4 rounded-[4px] px-4 py-3 text-xs leading-6"
+            >
+              <span className="mr-2 font-medium tracking-[0.16em] text-[#D4B278]">
                 【{activeNote.title}】
               </span>
               <span className="text-[#F4EFE6]/82">{activeNote.note}</span>
@@ -666,7 +875,7 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
           )}
         </div>
       ) : (
-        <div className="p-5">
+        <div key="loupe" className="animate-silk-content p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {BROCADE_TEXTILES.map((t, idx) => (
@@ -677,22 +886,22 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                     setTextileIdx(idx);
                     onUnlockSeal();
                   }}
-                  className={`border px-3 py-1.5 text-xs tracking-[0.14em] ${
+                  className={`rounded-[4px] border px-3 py-1.5 text-xs tracking-[0.14em] transition-colors ${
                     textileIdx === idx
-                      ? 'border-[#D4B278] text-[#D4B278]'
-                      : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60 hover:text-[#F4EFE6]'
+                      ? 'border-[#D4B278]/65 bg-[#D4B278]/10 text-[#D4B278]'
+                      : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
                   }`}
                 >
                   {t.name}
                 </button>
               ))}
             </div>
-            <span className="font-mono-sc text-[11px] text-[#D4B278]/85">
+            <span className="text-[11px] tracking-[0.12em] text-[#D4B278]/82">
               移动指针启动 4× 玉框微距镜观察金线经纬
             </span>
           </div>
 
-          <div className="relative overflow-hidden border border-[#D4B278]/25">
+          <div className="relative overflow-hidden rounded-[5px] border border-[#D4B278]/20">
             <canvas
               ref={baseCanvasRef}
               width={720}
@@ -702,26 +911,26 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
               className="block h-[300px] w-full cursor-crosshair touch-none object-cover"
             />
 
-            {/* Circular Jade-Framed 4x Loupe */}
+            {/* Circular Jade & Gold Framed 4x Loupe */}
             <div
-              className={`pointer-events-none absolute overflow-hidden rounded-full border-2 border-[#7C948A] shadow-[0_0_28px_rgba(0,0,0,0.8)] transition-opacity ${
+              className={`pointer-events-none absolute overflow-hidden rounded-full border-2 border-[#7C948A] shadow-[0_0_0_2px_rgba(212,178,120,0.42),0_12px_32px_rgba(0,0,0,0.75)] transition-opacity ${
                 loupePos.visible ? 'opacity-100' : 'opacity-0'
               }`}
               style={{
-                width: 148,
-                height: 148,
-                left: Math.max(12, Math.min(loupePos.x - 74, Math.max(12, loupePos.maxW - 160))),
-                top: Math.max(12, Math.min(loupePos.y - 74, Math.max(12, loupePos.maxH - 160))),
+                width: 152,
+                height: 152,
+                left: Math.max(12, Math.min(loupePos.x - 76, Math.max(12, loupePos.maxW - 164))),
+                top: Math.max(12, Math.min(loupePos.y - 76, Math.max(12, loupePos.maxH - 164))),
               }}
             >
-              <canvas ref={loupeCanvasRef} width={148} height={148} className="h-full w-full" />
-              <div className="absolute inset-x-0 bottom-1 text-center font-mono-sc text-[9px] tracking-[0.2em] text-[#D4B278]">
-                4.0× MACRO
+              <canvas ref={loupeCanvasRef} width={152} height={152} className="h-full w-full" />
+              <div className="absolute inset-x-0 bottom-1.5 text-center font-mono-sc text-[10px] tracking-[0.18em] text-[#F4EFE6] drop-shadow">
+                4× 微距
               </div>
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F4EFE6]/72">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F4EFE6]/74">
             <span className="text-[#D4B278]">{textile.origin}</span>
             <span>{textile.threadNote}</span>
           </div>
@@ -729,23 +938,23 @@ export const HuafuLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
       )}
 
       {/* Bottom 妆奁长案 (Jewelry & Cosmetics Strip) */}
-      <div className="border-t border-[#D4B278]/18 bg-[#0E0C0B] px-5 py-4">
-        <div className="mb-3 font-mono-sc text-[10px] tracking-[0.22em] text-[#D4B278]">
-          DRESSING TABLE · 妆奁长案（配饰与妆容）
+      <div className="border-t border-[#D4B278]/14 bg-[#0D0B0A]/75 px-5 py-4">
+        <div className="mb-3 text-[11px] tracking-[0.22em] text-[#D4B278]">
+          妆奁长案 · 配饰与妆容
         </div>
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {MAKEUP_ARTICLES.map((item) => (
             <div
               key={item.name}
-              className="border border-[#F4EFE6]/10 bg-[#141110] p-3"
+              className="lacquer-subcard rounded-[4px] p-3.5 transition-colors hover:border-[#D4B278]/32"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-medium tracking-[0.14em] text-[#F4EFE6]">
                   {item.name}
                 </span>
-                <span className="font-mono-sc text-[10px] text-[#D4B278]">{item.era}</span>
+                <span className="text-[10px] tracking-[0.12em] text-[#D4B278]">{item.era}</span>
               </div>
-              <p className="mt-1.5 text-[11px] leading-5 text-[#F4EFE6]/62">{item.detail}</p>
+              <p className="mt-1.5 text-[11px] leading-5 text-[#F4EFE6]/64">{item.detail}</p>
             </div>
           ))}
         </div>
@@ -808,9 +1017,21 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
     oy: 0,
   });
 
-  // Sculpture Darkroom Spotlight Canvas
+  // Sculpture Darkroom Spotlight Canvas (real museum artwork illuminated by interactive darkroom lamp)
   const sculptCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [lightPos, setLightPos] = useState({ x: 0.42, y: 0.36 });
+  const artworkImgRef = useRef<HTMLImageElement | null>(null);
+  const [artworkLoaded, setArtworkLoaded] = useState(false);
+  const [lightPos, setLightPos] = useState({ x: 0.48, y: 0.42 });
+
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      artworkImgRef.current = img;
+      setArtworkLoaded(true);
+    };
+    img.src = DANQING_ARTWORK_URL;
+  }, []);
 
   const clampPan = (nx: number, ny: number, targetZoom: number) => {
     const rect = viewportRef.current?.getBoundingClientRect();
@@ -844,120 +1065,69 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
     if (!ctx) return;
     const w = canvas.width;
     const h = canvas.height;
+    const lx = lightPos.x * w;
+    const ly = lightPos.y * h;
 
     ctx.fillStyle = '#070709';
     ctx.fillRect(0, 0, w, h);
 
-    const lx = lightPos.x * w;
-    const ly = lightPos.y * h;
-
-    // Museum dramatic cone spotlight
-    const beam = ctx.createRadialGradient(lx, ly, 12, lx, ly, 290);
-    beam.addColorStop(0, 'rgba(232, 200, 146, 0.42)');
-    beam.addColorStop(0.45, 'rgba(130, 108, 82, 0.16)');
-    beam.addColorStop(1, 'rgba(7, 7, 9, 0)');
-    ctx.fillStyle = beam;
-    ctx.fillRect(0, 0, w, h);
-
-    // Draw Longmen / Dunhuang Bodhisattva stone relief sculpture shaded relative to lightPos
-    const cx = w * 0.5;
-    const cy = h * 0.54;
-    const dx = (lx - cx) / w;
-    const dy = (ly - cy) / h;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Lotus Mandorla Nimbus (背光)
-    ctx.strokeStyle = `rgba(212, 178, 120, ${0.22 + Math.max(0, 0.35 - Math.hypot(dx, dy))})`;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(0, -18, 122, 152, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(0, -18, 96, 122, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Stone body directional gradient controlled by spotlight offset
-    const stoneGrad = ctx.createLinearGradient(dx * 180, dy * 180 - 90, -dx * 160, -dy * 160 + 130);
-    stoneGrad.addColorStop(0, '#D9C5A3');
-    stoneGrad.addColorStop(0.45, '#7A6E5E');
-    stoneGrad.addColorStop(1, '#1C1917');
-
-    // Shoulders & draped robe silhouette
-    ctx.fillStyle = stoneGrad;
-    ctx.beginPath();
-    ctx.moveTo(-98, 140);
-    ctx.quadraticCurveTo(-86, 26, -34, -8);
-    ctx.lineTo(34, -8);
-    ctx.quadraticCurveTo(86, 26, 98, 140);
-    ctx.closePath();
-    ctx.fill();
-
-    // Head & Ushnisha
-    ctx.beginPath();
-    ctx.ellipse(0, -58, 34, 46, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, -104, 15, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Flowing Tang drapery ridge lines ("曹衣出水 / 吴带当风")
-    ctx.strokeStyle = `rgba(244, 232, 204, ${0.32 + Math.max(0, 0.35 - Math.abs(dx))})`;
-    ctx.lineWidth = 1.4;
-    for (let k = 0; k < 6; k++) {
-      ctx.beginPath();
-      ctx.moveTo(-64 + k * 4, 24 + k * 19);
-      ctx.quadraticCurveTo(dx * 30, 56 + k * 21, 64 - k * 4, 24 + k * 19);
-      ctx.stroke();
+    // Draw real museum mural/grotto plate centered in the darkroom
+    const img = artworkImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      drawCoverImage(ctx, img, w, h);
     }
 
-    // Serene downcast brows & smile
-    ctx.strokeStyle = 'rgba(34, 28, 22, 0.72)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(-12, -58, 8, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(12, -58, 8, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -40, 7, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
+    // Apply velvety museum darkroom shadow mask leaving a warm illuminated beam around (lx, ly)
+    const darkMask = ctx.createRadialGradient(lx, ly, 26, lx, ly, 245);
+    darkMask.addColorStop(0, 'rgba(6, 5, 4, 0.04)');
+    darkMask.addColorStop(0.42, 'rgba(7, 6, 5, 0.34)');
+    darkMask.addColorStop(0.74, 'rgba(7, 6, 5, 0.84)');
+    darkMask.addColorStop(1, 'rgba(6, 5, 5, 0.96)');
+    ctx.fillStyle = darkMask;
+    ctx.fillRect(0, 0, w, h);
 
+    // Warm museum halogen beam glow over the lit focal zone
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const warmBeam = ctx.createRadialGradient(lx, ly, 6, lx, ly, 195);
+    warmBeam.addColorStop(0, 'rgba(240, 208, 152, 0.28)');
+    warmBeam.addColorStop(0.5, 'rgba(205, 162, 102, 0.1)');
+    warmBeam.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = warmBeam;
+    ctx.fillRect(0, 0, w, h);
     ctx.restore();
 
-    // Subtle darkroom spotlight target ring around (lx, ly)
-    ctx.strokeStyle = 'rgba(232, 200, 146, 0.55)';
-    ctx.lineWidth = 1.2;
+    // Fine optical museum lamp target ring
+    ctx.strokeStyle = 'rgba(232, 200, 146, 0.45)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.arc(lx, ly, 16, 0, Math.PI * 2);
+    ctx.arc(lx, ly, 18, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(232, 200, 146, 0.8)';
+    ctx.fillStyle = 'rgba(232, 200, 146, 0.82)';
     ctx.beginPath();
-    ctx.arc(lx, ly, 2.5, 0, Math.PI * 2);
+    ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
     ctx.fill();
-  }, [mode, lightPos]);
+  }, [mode, lightPos, artworkLoaded]);
 
   const activeSpot = SCROLL_HOTSPOTS.find((s) => s.id === activeSpotId) ?? SCROLL_HOTSPOTS[0];
 
   return (
-    <div className="border border-[#D4B278]/25 bg-[#120F0E]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/18 px-5 py-3.5">
+    <div className="lacquer-panel overflow-hidden rounded-[6px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4B278]/14 px-5 py-4">
         <div className="flex items-center gap-2.5">
           <ScanEye className="h-4 w-4 text-[#D4B278]" />
           <span className="text-sm tracking-[0.2em] text-[#F4EFE6]">
-            一境一交互 · 超清画卷深潜器与雕塑暗室聚光灯
+            超清画卷深潜器与暗室手电鉴赏
           </span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setMode('scroll')}
-            className={`border px-3.5 py-1.5 text-xs tracking-[0.16em] ${
+            className={`rounded-[4px] border px-3.5 py-1.5 text-xs tracking-[0.16em] transition-all ${
               mode === 'scroll'
-                ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60 hover:text-[#F4EFE6]'
+                ? 'border-[#D4B278]/65 bg-[#D4B278]/14 text-[#F4EFE6]'
+                : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
             }`}
           >
             画卷深潜器
@@ -965,23 +1135,23 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
           <button
             type="button"
             onClick={() => setMode('sculpture')}
-            className={`border px-3.5 py-1.5 text-xs tracking-[0.16em] ${
+            className={`rounded-[4px] border px-3.5 py-1.5 text-xs tracking-[0.16em] transition-all ${
               mode === 'sculpture'
-                ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                : 'border-[#F4EFE6]/15 text-[#F4EFE6]/60 hover:text-[#F4EFE6]'
+                ? 'border-[#D4B278]/65 bg-[#D4B278]/14 text-[#F4EFE6]'
+                : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
             }`}
           >
-            雕塑暗室聚光灯
+            暗室聚光鉴赏
           </button>
         </div>
       </div>
 
       {mode === 'scroll' ? (
-        <div className="p-5">
+        <div key="scroll" className="animate-silk-content p-5">
           {/* Interactive Pan & Zoom Painting Canvas */}
           <div
             ref={viewportRef}
-            className="relative h-[360px] w-full cursor-grab touch-none overflow-hidden border border-[#D4B278]/25 bg-[#09090B] active:cursor-grabbing"
+            className="relative h-[360px] w-full cursor-grab touch-none overflow-hidden rounded-[5px] border border-[#D4B278]/20 bg-[#09090B] active:cursor-grabbing"
             onWheel={(e) => {
               e.preventDefault();
               const delta = e.deltaY < 0 ? 0.25 : -0.25;
@@ -1040,10 +1210,10 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                     focusHotspot(spot);
                   }}
                   style={{ left: `${spot.xPct}%`, top: `${spot.yPct}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 border px-2 py-0.5 text-[10px] tracking-[0.14em] ${
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[3px] border px-2 py-0.5 text-[10px] tracking-[0.14em] shadow-md transition-colors ${
                     activeSpotId === spot.id
                       ? 'border-[#B5312A] bg-[#B5312A] text-[#F4EFE6]'
-                      : 'border-[#D4B278] bg-[#0B0A09]/85 text-[#D4B278]'
+                      : 'border-[#D4B278]/70 bg-[#0D0B0A]/86 text-[#D4B278]'
                   }`}
                 >
                   {spot.title}
@@ -1052,7 +1222,7 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
             </div>
 
             {/* Zoom Toolbar */}
-            <div className="absolute left-3 top-3 flex items-center gap-1.5 border border-[#D4B278]/30 bg-[#0B0A09]/90 px-2 py-1">
+            <div className="lacquer-glass absolute left-3 top-3 flex items-center gap-1.5 rounded-[4px] px-2.5 py-1">
               <button
                 type="button"
                 onClick={() => {
@@ -1094,11 +1264,11 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
             </div>
 
             {/* Bottom-Right Live Minimap */}
-            <div className="pointer-events-none absolute bottom-3 right-3 h-14 w-32 overflow-hidden border border-[#D4B278]/50 bg-[#09090B]">
+            <div className="pointer-events-none absolute bottom-3 right-3 h-14 w-32 overflow-hidden rounded-[3px] border border-[#D4B278]/45 bg-[#09090B] shadow-lg">
               <img
                 src={SHANSHUI_PANORAMA_URL}
                 alt="画卷鹰眼缩略图"
-                className="h-full w-full object-cover opacity-65"
+                className="h-full w-full object-cover opacity-70"
               />
               {(() => {
                 const vw = viewportRef.current?.clientWidth || 900;
@@ -1109,7 +1279,7 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                 const topPct = Math.max(0, Math.min(100 - boxH, 50 - boxH / 2 - (pan.y / (vh * zoom)) * 100));
                 return (
                   <div
-                    className="absolute border border-[#B5312A] bg-[#B5312A]/20"
+                    className="absolute border border-[#B5312A] bg-[#B5312A]/22"
                     style={{
                       width: `${boxW}%`,
                       height: `${boxH}%`,
@@ -1129,10 +1299,10 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
                 key={spot.id}
                 type="button"
                 onClick={() => focusHotspot(spot)}
-                className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs tracking-[0.14em] ${
+                className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs tracking-[0.14em] transition-colors ${
                   activeSpotId === spot.id
-                    ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                    : 'border-[#F4EFE6]/15 text-[#F4EFE6]/65 hover:text-[#F4EFE6]'
+                    ? 'border-[#D4B278]/65 bg-[#D4B278]/14 text-[#F4EFE6]'
+                    : 'border-[#F4EFE6]/12 text-[#F4EFE6]/65 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
                 }`}
               >
                 <Focus className="h-3 w-3 text-[#D4B278]" />
@@ -1141,19 +1311,22 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
             ))}
           </div>
 
-          <div className="mt-3 border border-[#D4B278]/20 bg-[#0B0A09] px-4 py-3 text-xs leading-6 text-[#F4EFE6]/82">
-            <span className="mr-2 font-semibold text-[#D4B278]">【{activeSpot.title}】</span>
+          <div
+            key={activeSpot.id}
+            className="lacquer-subcard animate-silk-content mt-3 rounded-[4px] px-4 py-3 text-xs leading-6 text-[#F4EFE6]/82"
+          >
+            <span className="mr-2 font-medium text-[#D4B278]">【{activeSpot.title}】</span>
             {activeSpot.note}
           </div>
         </div>
       ) : (
-        <div className="p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F4EFE6]/70">
+        <div key="sculpture" className="animate-silk-content p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F4EFE6]/72">
             <span className="inline-flex items-center gap-1.5 text-[#D4B278]">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>石窟彩塑暗室鉴赏 · 龙门卢舍那法相意象</span>
+              <span>石窟壁画暗室鉴赏 · 局部矿物颜料与金箔肌理</span>
             </span>
-            <span className="font-mono-sc text-[11px]">移动手电光束探照石刻衣纹与东方微笑</span>
+            <span className="text-[11px] tracking-[0.1em]">移动冷暖手电光束细观暗室细节</span>
           </div>
           <canvas
             ref={sculptCanvasRef}
@@ -1175,12 +1348,12 @@ export const DanqingLab: React.FC<LabProps> = ({ onUnlockSeal }) => {
               });
               onUnlockSeal();
             }}
-            className="block h-[340px] w-full cursor-crosshair touch-none border border-[#D4B278]/25 bg-[#070709]"
+            className="block h-[340px] w-full cursor-crosshair touch-none rounded-[5px] border border-[#D4B278]/20 bg-[#070709]"
           />
           <div className="mt-3 flex items-center gap-2 text-xs text-[#F4EFE6]/68">
             <Compass className="h-3.5 w-3.5 text-[#D4B278]" />
             <span>
-              以暗室侧逆光细观北魏至盛唐石窟造像，衣纹如曹衣出水、吴带当风，沉静光影之间显东方造像神韵。
+              以博物暗室低照度光束缓扫壁画与造像原迹，石青朱砂与鎏金线描在明暗交错间浮现沉静东方神韵。
             </span>
           </div>
         </div>

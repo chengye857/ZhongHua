@@ -322,23 +322,26 @@ function paintMonolithOverlay(
   ctx.fillStyle = topGrad;
   ctx.fillRect(0, 0, w, h * 0.22);
 
-  // Gilded hairline border
-  ctx.strokeStyle = 'rgba(212, 178, 120, 0.52)';
-  ctx.lineWidth = 2;
+  // Subtle double hairline scroll mounting border
+  ctx.strokeStyle = 'rgba(212, 178, 120, 0.36)';
+  ctx.lineWidth = 1.5;
   ctx.strokeRect(20, 20, w - 40, h - 40);
+  ctx.strokeStyle = 'rgba(244, 239, 230, 0.12)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(28, 28, w - 56, h - 56);
 
   if (variant === 'monolith') {
     // Top-left realm index
-    ctx.fillStyle = 'rgba(212, 178, 120, 0.9)';
-    ctx.font = '400 22px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(212, 178, 120, 0.88)';
+    ctx.font = '400 20px "Noto Serif SC", serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`${realm.id} / ${realm.enName}`, 44, 68);
+    ctx.fillText(`第 ${realm.id} 境 · ${realm.dynastySpan}`, 46, 68);
 
     // Top-right vermilion seal square
-    ctx.strokeStyle = '#B5312A';
+    ctx.strokeStyle = 'rgba(181, 49, 42, 0.88)';
     ctx.lineWidth = 2;
     ctx.strokeRect(w - 86, 42, 42, 42);
-    ctx.fillStyle = '#B5312A';
+    ctx.fillStyle = '#D44840';
     ctx.font = '600 22px "Noto Serif SC", serif';
     ctx.textAlign = 'center';
     ctx.fillText(realm.sealChar, w - 65, 71);
@@ -347,11 +350,11 @@ function paintMonolithOverlay(
     ctx.fillStyle = '#F4EFE6';
     ctx.font = '400 72px "Noto Serif SC", serif';
     ctx.textAlign = 'left';
-    ctx.fillText(realm.name, 44, h - 110);
+    ctx.fillText(realm.name, 46, h - 110);
 
     ctx.fillStyle = 'rgba(244, 239, 230, 0.72)';
-    ctx.font = '300 22px "Noto Serif SC", serif';
-    ctx.fillText(realm.subs.join(' · '), 44, h - 58);
+    ctx.font = '300 21px "Noto Serif SC", serif';
+    ctx.fillText(realm.subs.join(' · '), 46, h - 58);
   } else {
     // Act 5 Portal: centered vertical calligraphy glowing inside the opened lattice gate
     ctx.fillStyle = 'rgba(244, 239, 230, 0.96)';
@@ -363,9 +366,9 @@ function paintMonolithOverlay(
     ctx.fillText(realm.name[1], w * 0.5, h * 0.58);
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = '#D4B278';
-    ctx.font = '400 22px "JetBrains Mono", monospace';
-    ctx.fillText(`GATE ${realm.id} · ${realm.enName}`, w * 0.5, h - 68);
+    ctx.fillStyle = 'rgba(212, 178, 120, 0.9)';
+    ctx.font = '400 22px "Noto Serif SC", serif';
+    ctx.fillText(`第 ${realm.id} 门 · ${realm.motto}`, w * 0.5, h - 68);
   }
 }
 

@@ -52,7 +52,7 @@ const INITIAL_SNAPSHOT: EngineStateSnapshot = {
   darkIrisOpacity: 0,
   hallFlashOpacity: 0,
   gateIdx: 0,
-  hudDepthLabel: 'ORBIT : 00%',
+  hudDepthLabel: '浑天入轨 00%',
   isSilkTheme: false,
   isDragging: false,
   isDragMode: false,
@@ -91,6 +91,7 @@ export default function App() {
   } | null>(null);
 
   const [cursorHovered, setCursorHovered] = useState(false);
+  const [webglLost, setWebglLost] = useState(false);
 
   const playStampThud = useCallback(() => {
     audioRef.current?.playStampThud();
@@ -150,6 +151,9 @@ export default function App() {
         },
         onReady: () => {
           setPreloaderProgress(100);
+        },
+        onContextStatusChange: (lost) => {
+          setWebglLost(lost);
         },
       },
     );
@@ -305,6 +309,21 @@ export default function App() {
       {/* Persistent Single Full-Screen Three.js WebGL Canvas Container */}
       <div ref={canvasHostRef} aria-hidden="true" />
 
+      {/* Graceful WebGL Context-Lost Fallback Backdrop */}
+      {webglLost && (
+        <div className="fixed inset-0 z-[5] flex flex-col items-center justify-center bg-[#0D0B0A] px-6 text-center">
+          <div className="seal-badge grid h-12 w-12 place-items-center text-lg font-semibold">
+            华
+          </div>
+          <p className="mt-5 text-base tracking-[0.28em] text-[#F4EFE6]">
+            三维画境渲染暂歇
+          </p>
+          <p className="mt-2 max-w-md text-xs leading-6 text-[#F4EFE6]/65">
+            图形上下文正在恢复，您仍可直接打开顶部「时空胶囊」「朱砂印匣」或下方展厅继续游历。
+          </p>
+        </div>
+      )}
+
       {/* Subtle Vignette & Xuan Paper Grain Overlays */}
       <div className="vignette-layer" />
       <div className="film-grain-layer" />
@@ -369,18 +388,22 @@ export default function App() {
       {/* ===================================================================== */}
       <header
         data-ui-interactive="true"
-        className="fixed inset-x-0 top-0 z-[80] flex items-center justify-between gap-3 px-4 py-4 md:gap-8 md:px-[4vw] md:py-5"
+        className={`fixed inset-x-0 top-0 z-[80] flex items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-500 md:gap-8 md:px-[4vw] md:py-4 ${
+          isSilk
+            ? 'border-b border-[#1A1916]/10 bg-[#F2EADA]/78 backdrop-blur-md'
+            : 'border-b border-[#D4B278]/10 bg-[#0A0908]/64 backdrop-blur-md'
+        }`}
       >
         <button
           type="button"
           onClick={() => engineRef.current?.scrollToProgress(0, 2.0)}
-          className="inline-flex shrink-0 items-center gap-3.5 whitespace-nowrap text-left transition-opacity hover:opacity-80"
+          className="inline-flex shrink-0 items-center gap-3 whitespace-nowrap text-left transition-opacity hover:opacity-80"
         >
-          <span className="grid h-6 w-6 place-items-center border border-[#B5312A] text-[11px] font-semibold text-[#B5312A]">
+          <span className="seal-badge grid h-6 w-6 place-items-center text-[11px] font-semibold">
             华
           </span>
           <span
-            className={`text-sm tracking-[0.42em] transition-colors duration-500 ${
+            className={`text-sm tracking-[0.4em] transition-colors duration-500 ${
               isSilk ? 'text-[#1A1916]' : 'text-[#F4EFE6]'
             }`}
           >
@@ -388,10 +411,10 @@ export default function App() {
           </span>
         </button>
 
-        <div className="flex shrink-0 items-center gap-3 md:gap-5">
+        <div className="flex shrink-0 items-center gap-2.5 md:gap-3.5">
           <div
-            className={`hidden items-center gap-4 font-mono-sc text-[11px] tracking-[0.18em] transition-colors duration-500 xl:flex ${
-              isSilk ? 'text-[#1A1916]/75' : 'text-[#F4EFE6]/65'
+            className={`hidden items-center gap-3 text-xs tracking-[0.16em] transition-colors duration-500 xl:flex ${
+              isSilk ? 'text-[#1A1916]/72' : 'text-[#F4EFE6]/62'
             }`}
           >
             <span
@@ -401,18 +424,18 @@ export default function App() {
             >
               {ACT_TITLES[snapshot.act]}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{snapshot.hudDepthLabel}</span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span className="font-mono-sc text-[11px]">{snapshot.hudDepthLabel}</span>
           </div>
 
           {/* Global Entry 1: Dynasty Time Capsule (朝代时空胶囊) */}
           <button
             type="button"
             onClick={() => setCapsuleOpen(true)}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-[11px] tracking-[0.16em] transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-3 py-1.5 text-xs tracking-[0.14em] transition-all duration-200 ${
               isSilk
-                ? 'border-[#1A1916]/25 bg-[#F2EADA]/88 text-[#1A1916] hover:border-[#2E5A58] hover:text-[#2E5A58]'
-                : 'border-[#D4B278]/35 bg-[#0B0A09]/72 text-[#F4EFE6]/90 hover:border-[#D4B278] hover:text-[#D4B278]'
+                ? 'border-[#1A1916]/16 bg-[#F7F1E5]/90 text-[#1A1916] hover:border-[#2E5A58]/50 hover:text-[#2E5A58]'
+                : 'border-[#D4B278]/20 bg-[#16120F]/75 text-[#F4EFE6]/90 hover:border-[#D4B278]/55 hover:bg-[#1E1914] hover:text-[#D4B278]'
             }`}
           >
             <Clock className="h-3.5 w-3.5 text-[#D4B278]" />
@@ -423,15 +446,15 @@ export default function App() {
           <button
             type="button"
             onClick={() => setVaultOpen(true)}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-[11px] tracking-[0.16em] transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-3 py-1.5 text-xs tracking-[0.14em] transition-all duration-200 ${
               isSilk
-                ? 'border-[#B5312A]/45 bg-[#F2EADA]/88 text-[#B5312A] hover:bg-[#B5312A]/10'
-                : 'border-[#B5312A]/65 bg-[#190D0C]/82 text-[#F4EFE6] hover:border-[#B5312A] hover:bg-[#B5312A]/22'
+                ? 'border-[#B5312A]/32 bg-[#F7F1E5]/90 text-[#B5312A] hover:border-[#B5312A]/65 hover:bg-[#B5312A]/8'
+                : 'border-[#B5312A]/45 bg-[#22110F]/80 text-[#F4EFE6] hover:border-[#B5312A]/85 hover:bg-[#B5312A]/24'
             }`}
           >
-            <Stamp className="h-3.5 w-3.5 text-[#B5312A]" />
+            <Stamp className="h-3.5 w-3.5 text-[#D44840]" />
             <span>朱砂印匣</span>
-            <span className="font-mono-sc text-[10px] opacity-85">
+            <span className="font-mono-sc text-[10px] opacity-80">
               {sealVault.unlockedSeals.length}/8
             </span>
           </button>
@@ -441,16 +464,16 @@ export default function App() {
             type="button"
             onClick={handleToggleAudio}
             aria-label={audioEnabled ? '关闭空间音景' : '开启空间音景'}
-            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap border px-3 py-1.5 font-mono-sc text-[11px] tracking-[0.16em] transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2.5 py-1.5 text-xs tracking-[0.12em] transition-all duration-200 ${
               isSilk
-                ? 'border-[#1A1916]/25 text-[#1A1916] hover:border-[#2E5A58]'
-                : 'border-[#D4B278]/35 text-[#F4EFE6]/85 hover:border-[#D4B278] hover:text-[#D4B278]'
+                ? 'border-[#1A1916]/16 bg-[#F7F1E5]/75 text-[#1A1916]/80 hover:border-[#2E5A58]/50 hover:text-[#2E5A58]'
+                : 'border-[#F4EFE6]/12 bg-[#16120F]/65 text-[#F4EFE6]/80 hover:border-[#D4B278]/45 hover:text-[#D4B278]'
             }`}
           >
             {audioEnabled ? (
               <Volume2 className="h-3.5 w-3.5 text-[#D4B278]" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 opacity-70" />
+              <VolumeX className="h-3.5 w-3.5 opacity-65" />
             )}
             <span className="hidden md:inline">
               {audioEnabled ? '音景开' : '音景静'}
@@ -473,8 +496,8 @@ export default function App() {
               filter: act1Blur > 0.2 ? `blur(${act1Blur}px)` : 'none',
             }}
           >
-            <div className="mb-5 font-mono-sc text-[11px] tracking-[0.42em] text-[#D4B278]">
-              EIGHT REALMS OF CHINESE CIVILIZATION
+            <div className="mb-5 text-xs tracking-[0.48em] text-[#D4B278]/90">
+              盛世博物志 · 中华文明八大雅境
             </div>
             <h1
               className="font-light text-[#F4EFE6]"
@@ -483,7 +506,7 @@ export default function App() {
                 letterSpacing: `${0.34 + snapshot.act1Progress * 0.36}em`,
                 paddingLeft: `${0.34 + snapshot.act1Progress * 0.36}em`,
                 lineHeight: 1.12,
-                textShadow: '0 0 60px rgba(212, 178, 120, 0.25)',
+                textShadow: '0 0 60px rgba(212, 178, 120, 0.22)',
                 textWrap: 'balance',
               }}
             >
@@ -498,8 +521,8 @@ export default function App() {
             className="pointer-events-none fixed bottom-9 left-1/2 z-25 flex -translate-x-1/2 flex-col items-center gap-3 transition-opacity duration-300"
             style={{ opacity: Math.max(0, 1 - snapshot.act1Progress * 2.5) }}
           >
-            <span className="font-mono-sc text-[10px] tracking-[0.32em] text-[#D4B278]">
-              SCROLL TO DIVE THROUGH
+            <span className="text-[11px] tracking-[0.36em] text-[#D4B278]/90">
+              向下滑动 · 步入八境
             </span>
             <div className="meridian-drop-line relative h-11 w-px overflow-hidden bg-[#D4B278]/20" />
           </div>
@@ -518,13 +541,13 @@ export default function App() {
             : 'pointer-events-none translate-y-4 opacity-0'
         }`}
       >
-        <div className="mb-2.5 flex items-center gap-3 font-mono-sc text-[11px] tracking-[0.22em] text-[#D4B278]">
+        <div className="mb-2.5 flex items-center gap-2.5 text-xs tracking-[0.22em] text-[#D4B278]">
           <span
-            className="inline-block h-2.5 w-2.5 border border-white/30"
+            className="inline-block h-2.5 w-2.5 rounded-[2px] border border-white/25"
             style={{ backgroundColor: activeRealm.color }}
           />
           <span>
-            {activeRealm.id} / {activeRealm.enName}
+            第 {activeRealm.id} 境 · {activeRealm.dynastySpan}
           </span>
         </div>
         <h2 className="text-3xl font-normal tracking-[0.26em] text-[#F4EFE6] md:text-5xl">
@@ -547,12 +570,12 @@ export default function App() {
                 originAct: 2,
               });
             }}
-            className="inline-flex items-center gap-2 whitespace-nowrap border border-[#D4B278]/55 bg-[#0C0B0A]/85 px-4 py-2 text-xs tracking-[0.22em] text-[#F4EFE6] transition-colors hover:border-[#D4B278] hover:bg-[#D4B278]/15"
+            className="lacquer-glass inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs tracking-[0.22em] text-[#F4EFE6] transition-all duration-200 hover:border-[#D4B278]/65 hover:text-[#D4B278]"
           >
             <span>步入{activeRealm.name}展厅</span>
             <ArrowRight className="h-3.5 w-3.5 text-[#D4B278]" />
           </button>
-          <span className="hidden font-mono-sc text-[10px] tracking-[0.16em] text-[#F4EFE6]/45 sm:inline">
+          <span className="hidden text-[11px] tracking-[0.14em] text-[#F4EFE6]/45 sm:inline">
             点击悬浮画屏亦可直达
           </span>
         </div>
@@ -570,14 +593,14 @@ export default function App() {
         }`}
       >
         {/* Top-left vertical classical scroll inscription */}
-        <div className="fixed left-6 top-24 flex items-start gap-4 border border-[#1A1916]/12 bg-[#F2EADA]/90 px-4 py-3.5 md:left-[4vw] md:top-28">
-          <div className="writing-vertical border-r border-[#1A1916]/20 pr-3.5 text-2xl font-normal tracking-[0.38em] text-[#1A1916] md:text-3xl">
+        <div className="xuan-surface fixed left-6 top-20 flex items-start gap-4 px-4 py-3.5 md:left-[4vw] md:top-24">
+          <div className="writing-vertical border-r border-[#1A1916]/16 pr-3.5 text-2xl font-normal tracking-[0.38em] text-[#1A1916] md:text-3xl">
             咫尺千里
           </div>
-          <div className="writing-vertical pt-1 text-xs tracking-[0.32em] text-[#1A1916]/72">
+          <div className="writing-vertical pt-1 text-xs tracking-[0.32em] text-[#1A1916]/70">
             移步换景 · 散点透视数字长卷
           </div>
-          <div className="writing-vertical border border-[#B5312A] px-1 py-2 text-[11px] font-semibold tracking-[0.2em] text-[#B5312A]">
+          <div className="seal-badge writing-vertical px-1 py-2 text-[11px] font-semibold tracking-[0.2em]">
             八境全图
           </div>
         </div>
@@ -585,11 +608,11 @@ export default function App() {
         {/* Bottom-left Antique Xuan-Silk Curatorial Caption Card */}
         <div
           data-ui-interactive="true"
-          className={`fixed bottom-24 left-6 max-w-md border border-[#1A1916]/15 bg-[#F2EADA]/95 p-5 md:bottom-24 md:left-[4vw] md:p-6 ${
+          className={`xuan-surface fixed bottom-24 left-6 max-w-md p-5 md:bottom-24 md:left-[4vw] md:p-6 ${
             snapshot.act === 3 ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <div className="font-mono-sc text-[11px] tracking-[0.22em] text-[#2E5A58]">
+          <div className="text-[11px] font-medium tracking-[0.22em] text-[#2E5A58]">
             {activeScrollChapter.tag}
           </div>
           <h3 className="mt-2 text-xl font-medium tracking-[0.18em] text-[#1A1916] md:text-2xl">
@@ -603,17 +626,17 @@ export default function App() {
         {/* Bottom Scroll Ruler (卷轴进度尺) */}
         <div
           data-ui-interactive="true"
-          className={`fixed bottom-5 left-1/2 w-[min(780px,92vw)] -translate-x-1/2 border border-[#1A1916]/15 bg-[#F2EADA]/94 px-5 py-3 ${
+          className={`xuan-surface fixed bottom-5 left-1/2 w-[min(780px,92vw)] -translate-x-1/2 px-5 py-3 ${
             snapshot.act === 3 ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
-          <div className="relative h-px w-full bg-[#1A1916]/22">
+          <div className="relative h-px w-full bg-[#1A1916]/20">
             <div
               className="h-full bg-[#2E5A58] transition-all duration-150"
               style={{ width: `${snapshot.scrollRulerPct * 100}%` }}
             />
             <div
-              className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border border-[#B5312A] bg-[#F2EADA]"
+              className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#B5312A] bg-[#F5EFE2]"
               style={{ left: `${snapshot.scrollRulerPct * 100}%` }}
             />
           </div>
@@ -660,7 +683,7 @@ export default function App() {
               <div className="flex items-start gap-2.5">
                 <div className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#D4B278]" />
                 <div className="h-px w-8 shrink-0 translate-y-2 bg-[#D4B278]/65" />
-                <div className="border border-[#D4B278]/35 bg-[#0C0B0A]/90 px-3 py-2">
+                <div className="lacquer-glass px-3 py-2">
                   <div className="flex items-center gap-2">
                     <span className="font-mono-sc text-[10px] text-[#D4B278]">
                       {node.code}
@@ -690,7 +713,7 @@ export default function App() {
       >
         {/* Top-left specimen metadata (clear of central 3D artifact) */}
         <div className="fixed left-6 top-20 max-w-sm md:left-[4vw] md:top-24">
-          <div className="font-mono-sc text-[11px] tracking-[0.22em] text-[#D4B278]">
+          <div className="text-xs tracking-[0.22em] text-[#D4B278]">
             {activeArtifact.eyebrow}
           </div>
           <h2 className="mt-2 text-2xl font-normal tracking-[0.22em] text-[#F4EFE6] md:text-4xl">
@@ -717,24 +740,24 @@ export default function App() {
             <button
               type="button"
               onClick={() => setAct4DockOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 border border-b-0 border-[#D4B278]/30 bg-[#0D0C0B]/92 px-3.5 py-1 font-mono-sc text-[10px] tracking-[0.2em] text-[#D4B278] transition-colors hover:text-[#F4EFE6]"
+              className="inline-flex items-center gap-1.5 rounded-t-[4px] border border-b-0 border-[#D4B278]/18 bg-[#120F0D]/90 px-3.5 py-1 text-[11px] tracking-[0.18em] text-[#D4B278] backdrop-blur-md transition-colors hover:text-[#F4EFE6]"
             >
               {act4DockOpen ? (
                 <>
                   <ChevronDown className="h-3 w-3" />
-                  <span>收起器物台 (H)</span>
+                  <span>收起器物台</span>
                 </>
               ) : (
                 <>
                   <ChevronUp className="h-3 w-3" />
-                  <span>展开器物台 (H)</span>
+                  <span>展开器物台</span>
                 </>
               )}
             </button>
           </div>
 
           {act4DockOpen && (
-            <div className="border border-[#D4B278]/30 bg-[#0D0C0B]/94 px-4 py-3.5 md:px-6">
+            <div className="lacquer-glass px-4 py-3.5 md:px-6">
               <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
                 {/* 3 Artifact Switcher Tabs */}
                 <div className="flex flex-wrap items-center gap-2">
@@ -745,10 +768,10 @@ export default function App() {
                         key={art.code}
                         type="button"
                         onClick={() => handleSelectArtifact(idx)}
-                        className={`whitespace-nowrap border px-3 py-2 text-left transition-colors ${
+                        className={`whitespace-nowrap rounded-[4px] border px-3 py-2 text-left transition-all duration-200 ${
                           active
-                            ? 'border-[#D4B278] bg-[#D4B278]/15 text-[#F4EFE6]'
-                            : 'border-[#F4EFE6]/12 text-[#F4EFE6]/60 hover:border-[#D4B278]/45 hover:text-[#F4EFE6]'
+                            ? 'border-[#D4B278]/65 bg-[#D4B278]/14 text-[#F4EFE6]'
+                            : 'border-[#F4EFE6]/10 bg-[#0C0A09]/45 text-[#F4EFE6]/62 hover:border-[#D4B278]/35 hover:text-[#F4EFE6]'
                         }`}
                       >
                         <span className="mr-2 font-mono-sc text-[10px] text-[#D4B278]">
@@ -762,15 +785,15 @@ export default function App() {
 
                 {/* Explode Meter + Toggle Explode + Rotate Controls */}
                 <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
-                  <div className="flex items-center gap-2.5 font-mono-sc text-[11px] tracking-[0.14em] text-[#F4EFE6]/70">
-                    <span>EXPLODE</span>
-                    <div className="h-1 w-20 overflow-hidden bg-[#F4EFE6]/15">
+                  <div className="flex items-center gap-2.5 text-xs tracking-[0.12em] text-[#F4EFE6]/70">
+                    <span>拆解进度</span>
+                    <div className="h-1 w-20 overflow-hidden rounded-full bg-[#F4EFE6]/14">
                       <div
-                        className="h-full bg-[#D4B278]"
+                        className="h-full rounded-full bg-[#D4B278]"
                         style={{ width: `${Math.round(snapshot.explodePct * 100)}%` }}
                       />
                     </div>
-                    <span className="w-8 text-right text-[#D4B278]">
+                    <span className="w-8 text-right font-mono-sc text-[11px] text-[#D4B278]">
                       {String(Math.round(snapshot.explodePct * 100)).padStart(2, '0')}%
                     </span>
                   </div>
@@ -782,7 +805,7 @@ export default function App() {
                         audioRef.current?.playWoodClick();
                         engineRef.current?.toggleExplode();
                       }}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap border border-[#D4B278]/55 bg-[#D4B278]/12 px-3.5 py-2 text-xs tracking-[0.16em] text-[#F4EFE6] transition-colors hover:bg-[#D4B278]/25"
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#D4B278]/45 bg-[#D4B278]/12 px-3.5 py-2 text-xs tracking-[0.16em] text-[#F4EFE6] transition-colors hover:bg-[#D4B278]/22"
                     >
                       <Layers className="h-3.5 w-3.5 text-[#D4B278]" />
                       <span>一键拆解 / 合拢</span>
@@ -793,7 +816,7 @@ export default function App() {
                       onClick={() => engineRef.current?.nudgeArtifact(Math.PI / 3)}
                       aria-label="旋转器物"
                       title="旋转器物视角"
-                      className="inline-flex items-center justify-center border border-[#F4EFE6]/15 p-2 text-[#F4EFE6]/75 transition-colors hover:border-[#D4B278] hover:text-[#D4B278]"
+                      className="inline-flex items-center justify-center rounded-[4px] border border-[#F4EFE6]/12 p-2 text-[#F4EFE6]/75 transition-colors hover:border-[#D4B278]/50 hover:text-[#D4B278]"
                     >
                       <RotateCw className="h-3.5 w-3.5" />
                     </button>
@@ -818,12 +841,12 @@ export default function App() {
       >
         {/* Top Gilded Imperial Plaque (烫金匾额) */}
         <div className="fixed left-1/2 top-16 flex -translate-x-1/2 flex-col items-center text-center md:top-20">
-          <div className="border border-[#D4B278]/70 bg-[#0D0A08]/88 px-10 py-2.5 shadow-[0_0_40px_rgba(212,178,120,0.12)]">
-            <div className="border border-[#D4B278]/25 px-6 py-1 text-2xl font-normal tracking-[0.42em] text-[#F4EFE6] md:text-3xl">
+          <div className="lacquer-glass px-9 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
+            <div className="border-x border-[#D4B278]/25 px-6 py-0.5 text-2xl font-normal tracking-[0.42em] text-[#F4EFE6] md:text-3xl">
               {activeGateRealm.name}
             </div>
           </div>
-          <div className="mt-2.5 whitespace-nowrap border border-[#D4B278]/20 bg-[#0D0A08]/82 px-4 py-1 text-xs tracking-[0.22em] text-[#D4B278]">
+          <div className="mt-2.5 whitespace-nowrap rounded-[4px] bg-[#0D0A08]/72 px-4 py-1 text-xs tracking-[0.2em] text-[#D4B278] backdrop-blur-sm">
             {activeGateRealm.motto}
             <span className="hidden md:inline">
               {' '}
@@ -832,18 +855,16 @@ export default function App() {
           </div>
         </div>
 
-        {/* Left / Right Gate Switcher Arrows (especially ergonomic on mobile & quick browse) */}
+        {/* Left / Right Gate Switcher Arrows */}
         <div
           data-ui-interactive="true"
-          className={`fixed inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-between md:inset-x-10 ${
-            snapshot.act === 5 ? 'pointer-events-none' : 'pointer-events-none'
-          }`}
+          className="pointer-events-none fixed inset-x-4 top-1/2 flex -translate-y-1/2 items-center justify-between md:inset-x-10"
         >
           <button
             type="button"
             onClick={() => engineRef.current?.nudgeGate(-1)}
             aria-label="上一扇文化门洞"
-            className={`grid h-11 w-11 place-items-center border border-[#D4B278]/35 bg-[#0C0A08]/80 text-[#D4B278] transition-colors hover:border-[#D4B278] hover:bg-[#D4B278]/15 ${
+            className={`lacquer-glass grid h-11 w-11 place-items-center text-[#D4B278] transition-all duration-200 hover:border-[#D4B278]/60 hover:bg-[#D4B278]/14 ${
               snapshot.act === 5 ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -853,7 +874,7 @@ export default function App() {
             type="button"
             onClick={() => engineRef.current?.nudgeGate(1)}
             aria-label="下一扇文化门洞"
-            className={`grid h-11 w-11 place-items-center border border-[#D4B278]/35 bg-[#0C0A08]/80 text-[#D4B278] transition-colors hover:border-[#D4B278] hover:bg-[#D4B278]/15 ${
+            className={`lacquer-glass grid h-11 w-11 place-items-center text-[#D4B278] transition-all duration-200 hover:border-[#D4B278]/60 hover:bg-[#D4B278]/14 ${
               snapshot.act === 5 ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -875,7 +896,7 @@ export default function App() {
                 key={sub}
                 type="button"
                 onClick={() => handleEnterHallGate(activeGateRealm, sub)}
-                className="whitespace-nowrap border border-[#D4B278]/40 bg-[#0E0B09]/92 px-4 py-2 text-xs tracking-[0.2em] text-[#F4EFE6] transition-colors hover:border-[#D4B278] hover:bg-[#D4B278]/18 md:px-5 md:text-sm"
+                className="lacquer-glass whitespace-nowrap px-4 py-2 text-xs tracking-[0.18em] text-[#F4EFE6] transition-all duration-200 hover:border-[#D4B278]/60 hover:text-[#D4B278] md:px-5 md:text-sm"
               >
                 <span className="mr-1.5 font-mono-sc text-[10px] text-[#D4B278]">
                   0{i + 1}
@@ -886,7 +907,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleEnterHallGate(activeGateRealm)}
-              className="inline-flex items-center gap-2 whitespace-nowrap border border-[#B5312A] bg-[#B5312A]/90 px-5 py-2 text-xs font-medium tracking-[0.22em] text-[#F4EFE6] transition-colors hover:bg-[#B5312A] md:text-sm"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#B5312A] bg-[#B5312A]/92 px-5 py-2 text-xs font-medium tracking-[0.22em] text-[#F4EFE6] shadow-lg transition-all duration-200 hover:bg-[#C73931] md:text-sm"
             >
               <span>穿门入境</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -894,7 +915,7 @@ export default function App() {
           </div>
 
           {/* 8-Gate Horizontal Rail + Gaze Dome + Replay */}
-          <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-[#D4B278]/20 pt-3">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-[#D4B278]/14 pt-3">
             <nav
               aria-label="八门导航"
               className="flex flex-1 items-center gap-1.5 overflow-x-auto pb-1 md:pb-0"
@@ -909,7 +930,7 @@ export default function App() {
                     className={`whitespace-nowrap px-2.5 py-1.5 text-xs tracking-[0.16em] transition-colors ${
                       active
                         ? 'border-b border-[#D4B278] text-[#D4B278]'
-                        : 'text-[#F4EFE6]/50 hover:text-[#F4EFE6]'
+                        : 'text-[#F4EFE6]/52 hover:text-[#F4EFE6]'
                     }`}
                   >
                     <span className="mr-1 font-mono-sc text-[10px] opacity-70">
@@ -925,7 +946,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => engineRef.current?.lookAtDome()}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap border border-[#D4B278]/35 bg-[#0C0A08]/85 px-3 py-1.5 text-xs tracking-[0.16em] text-[#D4B278] transition-colors hover:border-[#D4B278] hover:text-[#F4EFE6]"
+                className="lacquer-glass inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs tracking-[0.16em] text-[#D4B278] transition-colors hover:border-[#D4B278]/55 hover:text-[#F4EFE6]"
               >
                 <Eye className="h-3.5 w-3.5" />
                 <span>仰望藻井</span>
@@ -933,7 +954,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => engineRef.current?.scrollToProgress(0, 2.4)}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap border border-[#F4EFE6]/20 bg-[#0C0A08]/85 px-3 py-1.5 text-xs tracking-[0.16em] text-[#F4EFE6]/80 transition-colors hover:border-[#D4B278] hover:text-[#D4B278]"
+                className="lacquer-glass inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs tracking-[0.16em] text-[#F4EFE6]/80 transition-colors hover:border-[#D4B278]/45 hover:text-[#D4B278]"
               >
                 <span>重游八境</span>
                 <ArrowUp className="h-3.5 w-3.5" />
@@ -1070,9 +1091,9 @@ export default function App() {
         return (
           <div
             data-ui-interactive="true"
-            className="fixed bottom-6 right-6 z-[185] flex items-center gap-4 border border-[#B5312A] bg-[#160E0C] px-4 py-3 text-[#F4EFE6] shadow-2xl"
+            className="animate-silk-content lacquer-glass fixed bottom-6 right-6 z-[185] flex items-center gap-4 border-[#B5312A]/60 bg-[#1B100E]/95 px-4 py-3 text-[#F4EFE6]"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center border border-[#B5312A] bg-[#B5312A]/20 text-base font-semibold text-[#E14A42]">
+            <span className="seal-badge grid h-9 w-9 shrink-0 place-items-center text-base font-semibold">
               {toastRealm.sealChar}
             </span>
             <div>

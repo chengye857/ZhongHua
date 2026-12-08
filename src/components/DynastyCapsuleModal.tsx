@@ -40,8 +40,8 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
   const activeRealm = REALMS.find((r) => r.code === selectedRealmCode) ?? REALMS[0];
   const activeSlice = era.slices[activeRealm.code] ?? Object.values(era.slices)[0];
   const borderClass = era.isLightTheme
-    ? 'border-[#1A1916]/16'
-    : 'border-[#D4B278]/22';
+    ? 'border-[#1A1916]/12'
+    : 'border-[#D4B278]/14';
 
   return (
     <div
@@ -49,21 +49,22 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="朝代时空胶囊"
-      className="fixed inset-0 z-[170] flex flex-col overflow-hidden transition-colors duration-500"
+      className="animate-silk-modal fixed inset-0 z-[170] flex flex-col overflow-hidden transition-colors duration-500"
       style={{
         backgroundColor: era.atmosphereBg,
+        backgroundImage: `radial-gradient(ellipse 65% 40% at 50% 0%, ${era.accentColor}${era.isLightTheme ? '18' : '22'} 0%, transparent 72%)`,
         color: era.textColor,
       }}
     >
       {/* Top Bar */}
       <div
-        className={`flex shrink-0 items-center justify-between gap-4 border-b px-6 py-4 md:px-12 ${borderClass}`}
+        className={`flex shrink-0 items-center justify-between gap-4 border-b px-6 py-4 backdrop-blur-md md:px-12 ${borderClass}`}
       >
         <div className="flex items-center gap-3">
           <Clock className="h-4 w-4" style={{ color: era.accentColor }} />
           <span className="text-sm tracking-[0.28em]">朝代时空胶囊</span>
           <span
-            className="hidden font-mono-sc text-[11px] tracking-[0.18em] sm:inline"
+            className="hidden text-xs tracking-[0.16em] sm:inline"
             style={{ color: era.mutedText }}
           >
             · 八境同代历史断代对照
@@ -72,16 +73,16 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
 
         <div className="flex items-center gap-5">
           <span
-            className="hidden font-mono-sc text-xs tracking-[0.18em] md:inline"
+            className="hidden text-xs tracking-[0.18em] md:inline"
             style={{ color: era.accentColor }}
           >
-            {era.name} / {era.span}
+            {era.name} · {era.span}
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="关闭朝代时空胶囊"
-            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs tracking-[0.18em] transition-opacity hover:opacity-80 ${borderClass}`}
+            className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 text-xs tracking-[0.16em] transition-opacity hover:opacity-80 ${borderClass}`}
           >
             <X className="h-3.5 w-3.5" />
             <span>返回展厅</span>
@@ -91,21 +92,21 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
 
       {/* Scrollable Main Exhibition Area */}
       <div className="flex-1 overflow-y-auto px-6 py-8 md:px-12 md:py-10">
-        <div className="mx-auto max-w-[1280px]">
+        <div key={era.id} className="animate-silk-content mx-auto max-w-[1280px]">
           {/* Era Spirit Hero */}
           <div className={`border-b pb-7 ${borderClass}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-4">
               <div>
                 <div
-                  className="font-mono-sc text-xs tracking-[0.28em]"
+                  className="text-xs tracking-[0.24em]"
                   style={{ color: era.accentColor }}
                 >
-                  ERA 0{eraIndex + 1} / {era.span}
+                  第 0{eraIndex + 1} 纪元 · {era.span}
                 </div>
                 <h2 className="mt-2 text-3xl font-light tracking-[0.26em] md:text-5xl">
                   {era.name}
                   <span
-                    className="ml-4 text-base font-normal tracking-[0.22em] md:text-xl"
+                    className="ml-4 text-base font-normal tracking-[0.2em] md:text-xl"
                     style={{ color: era.accentColor }}
                   >
                     {era.spiritTitle}
@@ -114,7 +115,7 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
               </div>
 
               <div
-                className="font-mono-sc text-xs tracking-[0.22em]"
+                className="text-xs tracking-[0.2em]"
                 style={{ color: era.mutedText }}
               >
                 {era.keywords.join(' · ')}
@@ -133,14 +134,15 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Focal Slice Card */}
             <div
-              className={`flex flex-col justify-between border p-7 md:p-9 lg:col-span-7 ${borderClass}`}
+              key={`${era.id}-${activeRealm.code}`}
+              className={`animate-silk-content flex flex-col justify-between rounded-[6px] border p-7 shadow-xl md:p-9 lg:col-span-7 ${borderClass}`}
               style={{ backgroundColor: era.surfaceBg }}
             >
               <div>
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <span
-                      className="grid h-8 w-8 place-items-center border text-sm font-semibold"
+                      className="grid h-8 w-8 place-items-center rounded-[3px] border text-sm font-semibold"
                       style={{
                         borderColor: era.accentColor,
                         color: era.accentColor,
@@ -150,13 +152,13 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
                     </span>
                     <div>
                       <div
-                        className="font-mono-sc text-[11px] tracking-[0.22em]"
+                        className="text-xs tracking-[0.18em]"
                         style={{ color: era.accentColor }}
                       >
-                        {activeRealm.id} · {activeRealm.name} / {activeSlice.tag}
+                        {activeRealm.id} · {activeRealm.name} · {activeSlice.tag}
                       </div>
                       <div
-                        className="text-xs tracking-[0.14em]"
+                        className="text-xs tracking-[0.12em]"
                         style={{ color: era.mutedText }}
                       >
                         对应专题：{activeSlice.targetSub}
@@ -164,7 +166,7 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
                     </div>
                   </div>
                   <span
-                    className="font-mono-sc text-xs tracking-[0.16em]"
+                    className="text-xs tracking-[0.16em]"
                     style={{ color: era.mutedText }}
                   >
                     {era.name}
@@ -197,7 +199,7 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
                     onClose();
                     onJumpToRealm(activeRealm.code, activeSlice.targetSub);
                   }}
-                  className="inline-flex items-center gap-2.5 px-6 py-3 text-xs font-medium tracking-[0.22em] transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-2.5 rounded-[4px] px-6 py-3 text-xs font-medium tracking-[0.2em] shadow-md transition-opacity hover:opacity-90"
                   style={{
                     backgroundColor: era.accentColor,
                     color: era.isLightTheme ? '#F6F0E4' : '#0B0A09',
@@ -210,10 +212,10 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
                 </button>
 
                 <span
-                  className="font-mono-sc text-[11px] tracking-[0.14em]"
+                  className="text-xs tracking-[0.12em]"
                   style={{ color: era.mutedText }}
                 >
-                  ← / → 键盘切换朝代
+                  方向键 ← / → 切换朝代
                 </span>
               </div>
             </div>
@@ -229,24 +231,24 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
                     key={realm.code}
                     type="button"
                     onClick={() => setSelectedRealmCode(realm.code)}
-                    className={`flex flex-col justify-between border p-4 text-left transition-colors ${borderClass}`}
+                    className={`flex flex-col justify-between rounded-[5px] border p-4 text-left transition-all duration-200 ${borderClass}`}
                     style={{
                       backgroundColor: isSelected
                         ? era.isLightTheme
-                          ? 'rgba(46, 90, 88, 0.12)'
-                          : 'rgba(212, 178, 120, 0.12)'
+                          ? 'rgba(46, 90, 88, 0.11)'
+                          : 'rgba(212, 178, 120, 0.11)'
                         : era.surfaceBg,
                       borderColor: isSelected ? era.accentColor : undefined,
                     }}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-medium tracking-[0.18em]">
+                      <span className="inline-flex items-center gap-1.5 text-sm font-medium tracking-[0.16em]">
                         <span>
                           {realm.id} {realm.name}
                         </span>
                         {hasSeal && (
                           <span
-                            className="border border-[#B5312A] px-1 text-[9px] leading-tight text-[#B5312A]"
+                            className="seal-badge px-1 text-[9px] leading-tight"
                             title="已解锁本境篆印"
                           >
                             印
@@ -254,7 +256,7 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
                         )}
                       </span>
                       <span
-                        className="font-mono-sc text-[10px] tracking-[0.12em]"
+                        className="text-[11px] tracking-[0.1em]"
                         style={{ color: era.accentColor }}
                       >
                         {slice.tag}
@@ -291,7 +293,7 @@ export const DynastyCapsuleModal: React.FC<DynastyCapsuleModalProps> = ({
               aria-label="拖拽滑动历史光阴标尺切换朝代"
               className="gilded-range w-full cursor-pointer"
               style={{
-                background: `linear-gradient(to right, ${era.accentColor} 0%, ${era.accentColor} ${(eraIndex / (DYNASTY_ERAS.length - 1)) * 100}%, ${era.isLightTheme ? 'rgba(26,25,22,0.18)' : 'rgba(244,239,230,0.18)'} ${(eraIndex / (DYNASTY_ERAS.length - 1)) * 100}%, ${era.isLightTheme ? 'rgba(26,25,22,0.18)' : 'rgba(244,239,230,0.18)'} 100%)`,
+                background: `linear-gradient(to right, ${era.accentColor} 0%, ${era.accentColor} ${(eraIndex / (DYNASTY_ERAS.length - 1)) * 100}%, ${era.isLightTheme ? 'rgba(26,25,22,0.16)' : 'rgba(244,239,230,0.16)'} ${(eraIndex / (DYNASTY_ERAS.length - 1)) * 100}%, ${era.isLightTheme ? 'rgba(26,25,22,0.16)' : 'rgba(244,239,230,0.16)'} 100%)`,
               }}
             />
           </div>
