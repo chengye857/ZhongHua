@@ -19,7 +19,6 @@ import {
   createLatticeDoorTexture,
   createRealmArtworkTexture,
   createScrollTableauTexture,
-  createSealRingTexture,
   createWoodTextures,
 } from './textures';
 import {
@@ -122,12 +121,11 @@ export class HuaxiaEngine {
   private _raycaster = new THREE.Raycaster();
   private _act1Plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   private _rayHit = new THREE.Vector3();
-  private _baseDark = new THREE.Color('#08080A');
+  private _baseDark = new THREE.Color('#080809');
   private _silkBg = new THREE.Color('#EAE2D0');
   private _hallBg = new THREE.Color('#0A0807');
-  private _currentBg = new THREE.Color('#08080A');
-  private _targetBg = new THREE.Color('#08080A');
-  private _realmColorTemp = new THREE.Color();
+  private _currentBg = new THREE.Color('#080809');
+  private _targetBg = new THREE.Color('#080809');
 
   // Scene groups
   private act12Group = new THREE.Group();
@@ -135,22 +133,23 @@ export class HuaxiaEngine {
   private act4Group = new THREE.Group();
   private act5Group = new THREE.Group();
 
-  // Act 1 objects
+  // Act 1 objects (Ultra-fine matte antique bronze armillary + subdued museum dust)
   private armillaryGroup = new THREE.Group();
   private ringObjects: Array<{ group: THREE.Group; sx: number; sz: number }> = [];
   private armillaryParticleMat!: THREE.ShaderMaterial;
-  private starField!: THREE.Points;
 
-  // Act 2 objects
+  // Act 2 objects (Quiet darkroom gallery monoliths + tracking museum overhead spotlights)
   private act2MonolithsGroup = new THREE.Group();
+  private gallerySpotPrimary!: THREE.SpotLight;
+  private gallerySpotSecondary!: THREE.SpotLight;
   private monoliths: Array<{
     mesh: THREE.Mesh;
     frame: THREE.LineSegments;
+    frameMat: THREE.LineBasicMaterial;
     baseY: number;
     z: number;
     realm: RealmItem;
   }> = [];
-  private mistPlanes: Array<{ mesh: THREE.Mesh; speed: number; baseX: number }> = [];
 
   // Act 3 objects
   private scrollShaderMats: THREE.ShaderMaterial[] = [];
@@ -270,13 +269,13 @@ export class HuaxiaEngine {
 
   private initRendererAndScene(): void {
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(this._currentBg.getHex(), 0.015);
+    this.scene.fog = new THREE.FogExp2(this._currentBg.getHex(), 0.0155);
 
     this.camera = new THREE.PerspectiveCamera(
       46,
       window.innerWidth / window.innerHeight,
       0.1,
-      420,
+      360,
     );
     this.camera.position.set(0, 0, 22);
 
@@ -287,7 +286,7 @@ export class HuaxiaEngine {
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 0.94;
     this.renderer.setPixelRatio(
       this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2),
     );
@@ -347,38 +346,109 @@ export class HuaxiaEngine {
 
   // ===========================================================================
   // Act 1 《八方浑天》 & Act 2 《八境巡礼》 (y = 0)
+  // Quiet Darkroom Museum Architecture:
+  // - Pure matte obsidian void (#080809) with calm negative space
+  // - Act 1: Ultra-fine matte antique-bronze geometric armillary + subtle dust
+  // - Act 2: Physical matte framed artworks illuminated solely by soft overhead
+  //   museum track spotlights
   // ===========================================================================
   private buildAct1And2(): void {
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
-    const goldGlowTex = createGlowTexture(212, 178, 120, 0.52);
 
-    // 1. 8 Concentric Particle Armillary Rings + GLSL Mouse Repulsion Shader
+    // 0. Quiet Museum Darkroom Lighting Rig (strictly scoped inside act12Group)
+    // Minimal neutral ambient prevents crushed blacks while preserving darkroom stillness
+    const darkroomAmbient = new THREE.AmbientLight(0xdcd6cb, 0.16);
+    this.act12Group.add(darkroomAmbient);
+
+    // Act 1 local raking warm museum key light catching thin antique-bronze edges (finite range: zero spill into Act 2)
+    const armillaryKey = new THREE.SpotLight(0xf0dec0, 2.35, 34, Math.PI / 3.8, 0.88, 0);
+    armillaryKey.position.set(8.5, 9.5, 14.5);
+    armillaryKey.target.position.set(0, 0, 0);
+    this.act12Group.add(armillaryKey, armillaryKey.target);
+
+    // Barely-there cool-neutral rim light separating back bronze arcs from obsidian void
+    const armillaryRim = new THREE.PointLight(0xb2bbc6, 0.85, 28, 0);
+    armillaryRim.position.set(-9.5, -5.5, -7.5);
+    this.act12Group.add(armillaryRim);
+
+    // 1. Act 1: Ultra-Fine Matte Antique Bronze Geometric Armillary (8 concentric hairlines)
+    const bronzePrimaryMat = new THREE.MeshStandardMaterial({
+      color: 0xa68d67,
+      metalness: 0.72,
+      roughness: 0.46,
+      envMapIntensity: 0.42,
+    });
+    const bronzeMutedMat = new THREE.MeshStandardMaterial({
+      color: 0x6f5f47,
+      metalness: 0.66,
+      roughness: 0.56,
+      envMapIntensity: 0.34,
+    });
+    const pivotMat = new THREE.MeshStandardMaterial({
+      color: 0x3b342b,
+      metalness: 0.52,
+      roughness: 0.62,
+      envMapIntensity: 0.32,
+    });
+
+    // Quiet architectural center gimbal axis (solid matte bronze, zero emissive glow)
+    const axisNeedle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.006, 0.006, 2.1, 8),
+      bronzeMutedMat,
+    );
+    const pivotBead = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 16), pivotMat);
+    const pivotRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.006, 8, 64), bronzeMutedMat);
+    pivotRing.rotation.x = Math.PI / 2.3;
+    this.armillaryGroup.add(axisNeedle, pivotBead, pivotRing);
+
+    // Restrained bronze dust shader (normal blending, low opacity)
     this.armillaryParticleMat = createArmillaryParticleMaterial();
-    const goldCol = new THREE.Color('#D4B278');
-    const ivoryCol = new THREE.Color('#F4EFE6');
+    const bronzeDustLight = new THREE.Color('#A68E68');
+    const bronzeDustMuted = new THREE.Color('#786953');
+    const tickGeo = new THREE.BoxGeometry(0.011, 0.12, 0.011);
 
-    REALMS.forEach((realm, idx) => {
+    REALMS.forEach((_realm, idx) => {
       const ringGroup = new THREE.Group();
-      const radius = 3.8 + idx * 0.77;
-      const count = 420 + idx * 95;
+      const radius = 4.2 + idx * 0.82;
+      const isPrimary = idx % 2 === 0;
+
+      // Razor-fine machined bronze meridian hoop
+      const torus = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, isPrimary ? 0.0115 : 0.0075, 10, 144),
+        isPrimary ? bronzePrimaryMat : bronzeMutedMat,
+      );
+      ringGroup.add(torus);
+
+      // Architectural cardinal graduation ticks on primary rings (replaces loud seal sprites)
+      if (isPrimary) {
+        const tickCount = idx === 0 ? 12 : 24;
+        for (let tIdx = 0; tIdx < tickCount; tIdx++) {
+          const theta = (tIdx / tickCount) * Math.PI * 2;
+          const tick = new THREE.Mesh(tickGeo, bronzeMutedMat);
+          tick.position.set(Math.cos(theta) * radius, Math.sin(theta) * radius, 0);
+          tick.rotation.z = theta + Math.PI / 2;
+          ringGroup.add(tick);
+        }
+      }
+
+      // Sparse, quiet museum dust motes (~55 per ring = ~440 total)
+      const count = 55;
       const positions = new Float32Array(count * 3);
       const randoms = new Float32Array(count);
       const sizes = new Float32Array(count);
       const colors = new Float32Array(count * 3);
-      const rCol = new THREE.Color(realm.color).lerp(goldCol, 0.45);
 
       for (let i = 0; i < count; i++) {
-        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.04;
-        const rJitter = radius + (Math.random() - 0.5) * 0.24;
+        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+        const rJitter = radius + (Math.random() - 0.5) * 0.35;
         positions[i * 3] = Math.cos(angle) * rJitter;
         positions[i * 3 + 1] = Math.sin(angle) * rJitter;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 0.16;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 0.24;
 
         randoms[i] = Math.random();
-        sizes[i] = 1.6 + Math.random() * 2.4;
+        sizes[i] = 1.05 + Math.random() * 0.85;
 
-        const roll = Math.random();
-        const picked = roll < 0.78 ? goldCol : roll < 0.93 ? ivoryCol : rCol;
+        const picked = Math.random() < 0.55 ? bronzeDustLight : bronzeDustMuted;
         colors[i * 3] = picked.r;
         colors[i * 3 + 1] = picked.g;
         colors[i * 3 + 2] = picked.b;
@@ -393,131 +463,84 @@ export class HuaxiaEngine {
       const pts = new THREE.Points(geo, this.armillaryParticleMat);
       ringGroup.add(pts);
 
-      // Precision thin brass meridian skeleton ring
-      const torus = new THREE.Mesh(
-        new THREE.TorusGeometry(radius, 0.011, 8, 128),
-        new THREE.MeshBasicMaterial({
-          color: 0xd4b278,
-          transparent: true,
-          opacity: 0.26,
-        }),
-      );
-      ringGroup.add(torus);
-
-      // Seal-script emblem anchored along orbital ring
-      const sealTex = createSealRingTexture(realm, maxAniso);
-      const sealSprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: sealTex,
-          transparent: true,
-          opacity: 0.84,
-          depthWrite: false,
-        }),
-      );
-      const sealAngle = (idx / 8) * Math.PI * 2 + 0.38;
-      sealSprite.position.set(
-        Math.cos(sealAngle) * (radius + 0.35),
-        Math.sin(sealAngle) * (radius + 0.35),
-        0.1,
-      );
-      sealSprite.scale.set(1.18, 1.18, 1);
-      ringGroup.add(sealSprite);
-
-      // Staggered axial tilts
-      ringGroup.rotation.x = (idx % 2 === 0 ? 1 : -1) * (0.28 + idx * 0.11);
+      // Refined astronomical axial tilts
+      ringGroup.rotation.x = (isPrimary ? 1 : -1) * (0.3 + idx * 0.1);
       ringGroup.rotation.y = (idx - 3.5) * 0.22;
 
       this.armillaryGroup.add(ringGroup);
       this.ringObjects.push({
         group: ringGroup,
-        sz: (idx % 2 === 0 ? 1 : -1) * (0.0012 + idx * 0.00022),
-        sx: (idx % 3 === 0 ? 1 : -1) * 0.00055,
+        sz: (isPrimary ? 1 : -1) * (0.00052 + idx * 0.0001),
+        sx: (idx % 3 === 0 ? 1 : -1) * 0.00026,
       });
     });
 
     this.act12Group.add(this.armillaryGroup);
 
-    // Ambient cosmic starfield extending through Act 1 & Act 2 corridor
-    const starCount = 1200;
-    const starPos = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-      starPos[i * 3] = (Math.random() - 0.5) * 78;
-      starPos[i * 3 + 1] = (Math.random() - 0.5) * 48;
-      starPos[i * 3 + 2] = 28 - Math.random() * 240;
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    this.starField = new THREE.Points(
-      starGeo,
-      new THREE.PointsMaterial({
-        color: 0xe6c78b,
-        size: 0.18,
-        map: goldGlowTex,
-        transparent: true,
-        opacity: 0.58,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    this.act12Group.add(this.starField);
-
-    // 2. Act 2: 8 S-Curve 3D Floating Gallery Monoliths (z = -34 to -181)
+    // 2. Act 2: Pure Darkroom Gallery Monoliths + Soft Tracking Overhead Spotlights
     this.act2MonolithsGroup.visible = false;
     this.act12Group.add(this.act2MonolithsGroup);
+
+    // Primary gallery track spotlight softly illuminating the currently focused artwork from above
+    this.gallerySpotPrimary = new THREE.SpotLight(0xf6ead6, 2.75, 29, Math.PI / 4.7, 0.88, 0);
+    this.gallerySpotPrimary.position.set(0, 9.2, -26);
+    this.gallerySpotPrimary.target.position.set(0, 0.85, -34);
+    this.act2MonolithsGroup.add(this.gallerySpotPrimary, this.gallerySpotPrimary.target);
+
+    // Secondary softer spotlight gently revealing the next exhibition stele ahead in the dark corridor
+    this.gallerySpotSecondary = new THREE.SpotLight(0xeee2cf, 1.45, 29, Math.PI / 4.7, 0.92, 0);
+    this.gallerySpotSecondary.position.set(5.9, 9.2, -47);
+    this.gallerySpotSecondary.target.position.set(5.9, 0.85, -55);
+    this.act2MonolithsGroup.add(this.gallerySpotSecondary, this.gallerySpotSecondary.target);
+
+    // Solid matte dark-obsidian museum mount backing (zero holographic glass)
+    const backingMat = new THREE.MeshStandardMaterial({
+      color: 0x101012,
+      roughness: 0.92,
+      metalness: 0.06,
+      envMapIntensity: 0.12,
+    });
 
     REALMS.forEach((realm, idx) => {
       const z = -34 - idx * 21;
       const x = Math.sin(idx * 1.05) * 6.8;
-      const y = Math.cos(idx * 1.45) * 1.15;
+      const y = 0.85 + Math.cos(idx * 1.45) * 0.85;
+      const rotY = -Math.sin(idx * 1.05) * 0.22;
 
       const artTex = createRealmArtworkTexture(realm, 'monolith', maxAniso);
       const planeGeo = new THREE.PlaneGeometry(7.0, 9.8);
-      const mat = new THREE.MeshBasicMaterial({
+      // Physical matte artwork material: illuminated naturally by overhead gallery spotlights, never glowing like a screen
+      const mat = new THREE.MeshStandardMaterial({
         map: artTex,
+        roughness: 0.88,
+        metalness: 0.02,
+        envMapIntensity: 0.14,
         side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(planeGeo, mat);
       mesh.position.set(x, y, z);
-      mesh.rotation.y = -Math.sin(idx * 1.05) * 0.24;
+      mesh.rotation.y = rotY;
       mesh.userData = { realm };
 
-      // Ultra-thin gilded brass outer frame floating slightly proud
-      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(7.24, 10.04, 0.08));
-      const frame = new THREE.LineSegments(
-        edges,
-        new THREE.LineBasicMaterial({
-          color: 0xd4b278,
-          transparent: true,
-          opacity: 0.42,
-        }),
-      );
+      // Physical dark-stone exhibition panel backing slightly behind the artwork
+      const backSlab = new THREE.Mesh(new THREE.BoxGeometry(7.28, 10.08, 0.16), backingMat);
+      backSlab.position.z = -0.09;
+      mesh.add(backSlab);
+
+      // Restrained hairline antique-bronze frame
+      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(7.32, 10.12, 0.18));
+      const frameMat = new THREE.LineBasicMaterial({
+        color: 0x9a8462,
+        transparent: true,
+        opacity: 0.28,
+      });
+      const frame = new THREE.LineSegments(edges, frameMat);
+      frame.position.z = -0.08;
       mesh.add(frame);
 
       this.act2MonolithsGroup.add(mesh);
-      this.monoliths.push({ mesh, frame, baseY: y, z, realm });
+      this.monoliths.push({ mesh, frame, frameMat, baseY: y, z, realm });
     });
-
-    // Subtle atmospheric mist planes along the Act 2 corridor
-    const mistTex = createGlowTexture(212, 198, 174, 0.28);
-    for (let i = 0; i < 14; i++) {
-      const mist = new THREE.Mesh(
-        new THREE.PlaneGeometry(24, 11),
-        new THREE.MeshBasicMaterial({
-          map: mistTex,
-          transparent: true,
-          opacity: 0.075,
-          depthWrite: false,
-        }),
-      );
-      const bx = (i % 2 === 0 ? -1 : 1) * (4 + Math.random() * 8);
-      mist.position.set(bx, -3.5 + Math.random() * 6.5, -24 - i * 13);
-      this.act2MonolithsGroup.add(mist);
-      this.mistPlanes.push({
-        mesh: mist,
-        speed: 0.004 + Math.random() * 0.006,
-        baseX: bx,
-      });
-    }
   }
 
   // ===========================================================================
@@ -988,7 +1011,7 @@ export class HuaxiaEngine {
       this.camState.z = THREE.MathUtils.lerp(-20, -184, t);
       this.camState.fov = 48;
 
-      // Closest monolith determines ambient color shift
+      // Closest monolith drives overhead museum spotlight focus & bottom caption
       let bestIdx = 0;
       let bestDist = Infinity;
       for (let i = 0; i < this.monoliths.length; i++) {
@@ -999,8 +1022,7 @@ export class HuaxiaEngine {
         }
       }
       this.closestRealmIdx = bestIdx;
-      this._realmColorTemp.set(REALMS[bestIdx].color);
-      this._targetBg.copy(this._baseDark).lerp(this._realmColorTemp, 0.24);
+      this._targetBg.copy(this._baseDark);
     }
 
     // 3. Transition 2 -> 3: GLSL fBM Ink-Wash Dawn (0.34 - 0.39)
@@ -1087,11 +1109,12 @@ export class HuaxiaEngine {
       }
     }
 
-    // Adjust fog density cleanly per Act
+    // Calibrate fog density and exposure per Act (velvet darkroom in Acts 1-2, crisp archival silk in Act 3)
     if (this.scene.fog instanceof THREE.FogExp2) {
       this.scene.fog.density =
-        nextAct === 3 ? 0.006 : nextAct === 4 ? 0.012 : nextAct === 5 ? 0.018 : 0.015;
+        nextAct === 3 ? 0.006 : nextAct === 4 ? 0.012 : nextAct === 5 ? 0.018 : 0.0155;
     }
+    this.renderer.toneMappingExposure = nextAct <= 2 ? 0.94 : 1.06;
 
     // Snap background color immediately across Act transitions so dark/silk themes never muddy
     if (actChanged) {
@@ -1273,10 +1296,11 @@ export class HuaxiaEngine {
   }
 
   private handlePointerDown(e: PointerEvent): void {
-    if (this.currentAct !== 4 && this.currentAct !== 5) return;
-    if (window.innerWidth < 768) return; // Keep mobile vertical scroll 100% native & smooth
     const target = e.target as HTMLElement | null;
     if (target?.closest('button, a, header, aside, [data-ui-interactive="true"]')) return;
+
+    if (this.currentAct !== 4 && this.currentAct !== 5) return;
+    if (window.innerWidth < 768) return; // Keep mobile vertical scroll 100% native & smooth
 
     this.drag.active = true;
     this.drag.moved = false;
@@ -1296,7 +1320,7 @@ export class HuaxiaEngine {
     this.mouse.ty = -ny;
     this._mouseNdc.set(nx, ny);
 
-    // Throttled raycast for Act 1 repulsion plane & Act 2 monolith hover
+    // Throttled raycast for Act 1 subtle dust deflection & Act 2 monolith hover
     const now = performance.now();
     if (now - this.lastRaycastTs > 28) {
       this.lastRaycastTs = now;
@@ -1317,8 +1341,8 @@ export class HuaxiaEngine {
           this.hoveredMonolithRealm = hovered;
           this.emitStateSnapshot(true);
         }
-      } else if (this.hoveredMonolithRealm) {
-        this.hoveredMonolithRealm = null;
+      } else {
+        if (this.hoveredMonolithRealm) this.hoveredMonolithRealm = null;
       }
     }
 
@@ -1453,33 +1477,54 @@ export class HuaxiaEngine {
     this.inkMaterial.uniforms.uTime.value = t;
 
     if (this.currentAct === 1 || this.currentAct === 2) {
+      // Act 1: Slow, dignified precession of ultra-fine matte antique bronze armillary rings
       this.armillaryParticleMat.uniforms.uTime.value = t;
       for (let i = 0; i < this.ringObjects.length; i++) {
         const r = this.ringObjects[i];
         r.group.rotation.z += r.sz * (delta * 60);
         r.group.rotation.x += r.sx * (delta * 60);
       }
-      this.armillaryGroup.rotation.y = this.mouse.x * 0.28;
-      this.armillaryGroup.rotation.x = this.mouse.y * 0.18;
-      this.starField.rotation.z = t * 0.012;
+      this.armillaryGroup.rotation.y = this.mouse.x * 0.16;
+      this.armillaryGroup.rotation.x = this.mouse.y * 0.1;
 
+      // Act 2: Subtle museum gallery float + restrained bronze frame highlight on hover
       for (let i = 0; i < this.monoliths.length; i++) {
         const m = this.monoliths[i];
-        m.mesh.position.y = m.baseY + Math.sin(t * 0.85 + i * 1.1) * 0.22;
+        m.mesh.position.y = m.baseY + Math.sin(t * 0.62 + i * 1.1) * 0.11;
+        const isHovered = this.hoveredMonolithRealm?.code === m.realm.code;
+        m.frameMat.opacity += ((isHovered ? 0.78 : 0.28) - m.frameMat.opacity) * dampFast;
       }
-      for (let i = 0; i < this.mistPlanes.length; i++) {
-        const mp = this.mistPlanes[i];
-        mp.mesh.position.x = mp.baseX + Math.sin(t * 0.35 + i) * 1.8;
+
+      // Smoothly glide overhead museum track spotlights onto the current & next exhibition monoliths
+      const primaryMono = this.monoliths[this.closestRealmIdx];
+      if (primaryMono) {
+        const pPos = primaryMono.mesh.position;
+        this.gallerySpotPrimary.position.x += (pPos.x - this.gallerySpotPrimary.position.x) * dampMed;
+        this.gallerySpotPrimary.position.y += (pPos.y + 8.4 - this.gallerySpotPrimary.position.y) * dampMed;
+        this.gallerySpotPrimary.position.z += (pPos.z + 7.8 - this.gallerySpotPrimary.position.z) * dampMed;
+        this.gallerySpotPrimary.target.position.lerp(pPos, dampMed);
+        this.gallerySpotPrimary.target.updateMatrixWorld();
+      }
+      const nextIdx = Math.min(this.monoliths.length - 1, this.closestRealmIdx + 1);
+      const secondaryMono = this.monoliths[nextIdx];
+      if (secondaryMono && nextIdx !== this.closestRealmIdx) {
+        const sPos = secondaryMono.mesh.position;
+        this.gallerySpotSecondary.position.x += (sPos.x - this.gallerySpotSecondary.position.x) * dampMed;
+        this.gallerySpotSecondary.position.y += (sPos.y + 8.4 - this.gallerySpotSecondary.position.y) * dampMed;
+        this.gallerySpotSecondary.position.z += (sPos.z + 7.8 - this.gallerySpotSecondary.position.z) * dampMed;
+        this.gallerySpotSecondary.target.position.lerp(sPos, dampMed);
+        this.gallerySpotSecondary.target.updateMatrixWorld();
+        this.gallerySpotSecondary.intensity += (1.45 - this.gallerySpotSecondary.intensity) * dampMed;
+      } else {
+        this.gallerySpotSecondary.intensity += (0.0 - this.gallerySpotSecondary.intensity) * dampMed;
       }
 
       const sway =
-        this.camState.z < -18 ? Math.sin((this.camState.z + 18) * 0.045) * 2.1 : 0;
-      this.camera.position.set(
-        sway + this.mouse.x * 1.3,
-        -this.mouse.y * 0.85,
-        this.camState.z,
-      );
-      this.camera.lookAt(sway * 0.4, 0, this.camState.z - 22);
+        this.camState.z < -18 ? Math.sin((this.camState.z + 18) * 0.045) * 1.9 : 0;
+      const camX = sway + this.mouse.x * 1.05;
+      const camY = 0.25 - this.mouse.y * 0.6;
+      this.camera.position.set(camX, camY, this.camState.z);
+      this.camera.lookAt(sway * 0.35, 0.2, this.camState.z - 22);
     } else if (this.currentAct === 3) {
       this.camera.position.set(
         this.camState.scrollX + this.mouse.x * 1.35,
@@ -1621,9 +1666,9 @@ export class HuaxiaEngine {
   private renderFrame(): void {
     this.renderer.clear();
     if (this.composer && !this.isSoftwareGl) {
-      // Lower bloom on light silk Act 3 so Xuan paper stays luminous and crisp
+      // Zero bloom in darkroom Acts 1-2 and silk Act 3 so hairlines & paintings remain razor-crisp without glare
       if (this.bloomPass) {
-        this.bloomPass.strength = this.currentAct === 3 ? 0.08 : 0.36;
+        this.bloomPass.strength = this.currentAct <= 3 ? 0.0 : 0.28;
       }
       this.composer.render();
     } else {

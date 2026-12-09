@@ -391,7 +391,9 @@ export default function App() {
         className={`fixed inset-x-0 top-0 z-[80] flex items-center justify-between gap-3 px-4 py-3.5 transition-colors duration-500 md:gap-8 md:px-[4vw] md:py-4 ${
           isSilk
             ? 'border-b border-[#1A1916]/10 bg-[#F2EADA]/78 backdrop-blur-md'
-            : 'border-b border-[#D4B278]/10 bg-[#0A0908]/64 backdrop-blur-md'
+            : snapshot.act <= 2
+              ? 'border-b border-[#EFECE6]/8 bg-[#080809]/72 backdrop-blur-md'
+              : 'border-b border-[#D4B278]/10 bg-[#0A0908]/64 backdrop-blur-md'
         }`}
       >
         <button
@@ -496,23 +498,22 @@ export default function App() {
               filter: act1Blur > 0.2 ? `blur(${act1Blur}px)` : 'none',
             }}
           >
-            <div className="mb-5 text-xs tracking-[0.48em] text-[#D4B278]/90">
+            <div className="mb-5 text-xs tracking-[0.46em] text-[#B8A27D]/82">
               盛世博物志 · 中华文明八大雅境
             </div>
             <h1
-              className="font-light text-[#F4EFE6]"
+              className="font-light text-[#EFECE6]"
               style={{
                 fontSize: 'clamp(3.2rem, 8vw, 7.2rem)',
                 letterSpacing: `${0.34 + snapshot.act1Progress * 0.36}em`,
                 paddingLeft: `${0.34 + snapshot.act1Progress * 0.36}em`,
                 lineHeight: 1.12,
-                textShadow: '0 0 60px rgba(212, 178, 120, 0.22)',
                 textWrap: 'balance',
               }}
             >
               华夏八境
             </h1>
-            <p className="mt-7 text-xs tracking-[0.38em] text-[#F4EFE6]/72 md:text-sm">
+            <p className="mt-7 text-xs tracking-[0.38em] text-[#EFECE6]/58 md:text-sm">
               华服 · 丹青 · 梨园 · 神话 · 岁时 · 营造 · 珍馐 · 百工
             </p>
           </section>
@@ -521,10 +522,10 @@ export default function App() {
             className="pointer-events-none fixed bottom-9 left-1/2 z-25 flex -translate-x-1/2 flex-col items-center gap-3 transition-opacity duration-300"
             style={{ opacity: Math.max(0, 1 - snapshot.act1Progress * 2.5) }}
           >
-            <span className="text-[11px] tracking-[0.36em] text-[#D4B278]/90">
+            <span className="whitespace-nowrap text-[11px] tracking-[0.34em] text-[#B8A27D]/78">
               向下滑动 · 步入八境
             </span>
-            <div className="meridian-drop-line relative h-11 w-px overflow-hidden bg-[#D4B278]/20" />
+            <div className="meridian-drop-line relative h-10 w-px overflow-hidden bg-[#B8A27D]/20" />
           </div>
         </>
       )}

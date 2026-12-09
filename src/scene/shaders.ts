@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
 /**
- * Act 1: 8 Concentric Particle Armillary Rings + Real-Time GLSL Mouse Repulsion Field
+ * Act 1: Ultra-Restrained Antique Bronze Dust Motes along Armillary Orbits
+ * Uses calm normal alpha blending (no blinding additive glare) and gentle pointer deflection.
  */
 export function createArmillaryParticleMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -26,29 +27,29 @@ export function createArmillaryParticleMaterial(): THREE.ShaderMaterial {
         vColor = aColor;
         vec3 pos = position;
 
-        // Subtle organic breathing shimmer
-        float wave = sin(uTime * 1.4 + aRandom * 6.2831);
-        pos.z += wave * 0.08;
-        pos.y += cos(uTime * 0.9 + aRandom * 12.56) * 0.04;
+        // Quiet micro-drift like museum dust suspended in still darkroom air
+        float wave = sin(uTime * 0.65 + aRandom * 6.2831);
+        pos.z += wave * 0.04;
+        pos.y += cos(uTime * 0.45 + aRandom * 12.56) * 0.025;
 
-        // Transform to world space to compute repulsion from uMouse3D
+        // Gentle cursor deflection in world space
         vec4 worldPos = modelMatrix * vec4(pos, 1.0);
         vec3 diff = worldPos.xyz - uMouse3D;
         float dist = length(diff);
-        float radius = 2.6;
+        float radius = 2.1;
 
         if (dist < radius && dist > 0.0001) {
           float strength = smoothstep(radius, 0.0, dist);
           vec3 pushDir = normalize(diff);
-          worldPos.xyz += pushDir * strength * 1.45;
-          vAlpha = 0.72 + strength * 0.28;
+          worldPos.xyz += pushDir * strength * 0.72;
+          vAlpha = 0.28 + strength * 0.14;
         } else {
-          vAlpha = 0.62 + wave * 0.22;
+          vAlpha = 0.18 + wave * 0.06;
         }
 
         vec4 mvPosition = viewMatrix * worldPos;
         gl_Position = projectionMatrix * mvPosition;
-        gl_PointSize = aSize * uPixelRatio * (18.0 / max(2.0, -mvPosition.z));
+        gl_PointSize = aSize * uPixelRatio * (11.5 / max(2.5, -mvPosition.z));
       }
     `,
     fragmentShader: /* glsl */ `
@@ -58,13 +59,13 @@ export function createArmillaryParticleMaterial(): THREE.ShaderMaterial {
       void main() {
         float d = length(gl_PointCoord - vec2(0.5));
         if (d > 0.5) discard;
-        float glow = pow(1.0 - d * 2.0, 2.2);
-        gl_FragColor = vec4(vColor * (1.0 + glow * 0.55), glow * vAlpha);
+        float soft = smoothstep(0.5, 0.08, d);
+        gl_FragColor = vec4(vColor, soft * vAlpha);
       }
     `,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   });
 }
 
@@ -216,8 +217,8 @@ export function createScrollLayerMaterial(
 }
 
 /**
- * Act 3: Flowing Cloud Sea & River Ripple GLSL Shader
- * Keeps clouds and river subtly alive even when user stops scrolling.
+ * Act 1/2/3: Flowing Cloud Sea & River Ripple GLSL Shader
+ * Keeps clouds and mist subtly alive even when user stops scrolling.
  */
 export function createFlowingMistShaderMaterial(
   tintHex: number,
@@ -278,15 +279,18 @@ export function createFlowingMistShaderMaterial(
 }
 
 /**
- * Act 5: Volumetric Tyndall God Rays Shader (丁达尔体积光柱)
+ * Act 2 & Act 5: Volumetric Tyndall God Rays Shader (丁达尔体积光柱)
  * Fresnel edge feathering eliminates hard cylinder boundaries + subtle drifting shimmer.
  */
-export function createGodRayMaterial(): THREE.ShaderMaterial {
+export function createGodRayMaterial(
+  colorHex = '#FFEAC2',
+  intensity = 0.34,
+): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
-      uColor: { value: new THREE.Color('#FFEAC2') },
-      uIntensity: { value: 0.34 },
+      uColor: { value: new THREE.Color(colorHex) },
+      uIntensity: { value: intensity },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -313,7 +317,7 @@ export function createGodRayMaterial(): THREE.ShaderMaterial {
         // Fresnel edge feathering so cone edges dissolve softly
         float fresnel = pow(abs(dot(normalize(vNormalWorld), viewDir)), 2.2);
 
-        // Bright near skylight top (vUv.y = 1), softly attenuating toward palace floor (vUv.y = 0)
+        // Bright near skylight top (vUv.y = 1), softly attenuating toward floor/lake (vUv.y = 0)
         float verticalFade = smoothstep(0.0, 0.85, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
 
         // Drifting subtle light striations
